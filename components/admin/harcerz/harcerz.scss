@@ -532,3 +532,103 @@ a.harcerz-card {
     font-size: 0.75rem;
   }
 }
+
+// ---------------------------------------------------------------- decisions and account forms (Step 4)
+
+.harcerz-button {
+  padding: calc(var(--base) * 0.3) calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s);
+  background: transparent;
+  color: var(--theme-elevation-900);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--theme-elevation-600);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &--primary {
+    border-color: var(--theme-elevation-1000);
+    background: var(--theme-elevation-1000);
+    color: var(--theme-elevation-0);
+  }
+
+  &--danger {
+    border-color: var(--theme-error-500);
+    background: var(--theme-error-500);
+    color: var(--theme-elevation-0);
+  }
+}
+
+.harcerz-decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+
+  &--pending {
+    opacity: 0.7;
+  }
+}
+
+.harcerz-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+  padding: calc(var(--base) * 0.5) calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-warning-500, var(--theme-elevation-400));
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-50);
+  font-size: 0.875rem;
+}
+
+.harcerz-account-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(var(--base) * 0.5) var(--base);
+  margin-top: calc(var(--base) * 0.5);
+}
+
+.harcerz-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.6);
+  max-width: 40rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--base) * 0.2);
+    color: var(--theme-elevation-700);
+    font-size: 0.875rem;
+  }
+
+  input,
+  textarea {
+    padding: calc(var(--base) * 0.35) calc(var(--base) * 0.5);
+    border: 1px solid var(--theme-elevation-200);
+    border-radius: var(--style-radius-s);
+    background: var(--theme-input-bg, var(--theme-elevation-0));
+    color: var(--theme-elevation-1000);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--theme-error-500);
+    font-size: 0.875rem;
+  }
+}

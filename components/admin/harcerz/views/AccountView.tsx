@@ -14,6 +14,8 @@ import {
   reasonLabel,
 } from '@/lib/harcerz/labels';
 import { accountIdParam, hrefWith } from '@/lib/harcerz/params';
+import { AccountDetailsEditor } from '../accounts/AccountDetailsEditor';
+import { AccountStatusControl } from '../accounts/AccountStatusControl';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
 import { ItemCard } from '../ItemCard';
 import { Reviewable } from '../review/Reviewable';
@@ -67,15 +69,19 @@ export async function AccountView(props: AdminViewServerProps) {
         <p className="harcerz-muted">
           Dodane {formatDateTime(account.added_at)} · status od {formatDateTime(account.status_changed_at)}
         </p>
+        {ctx.canAct && (
+          <div className="harcerz-account-controls">
+            <AccountStatusControl accountId={account.id} status={account.status} pendingProposal={account.pending_proposal} />
+            <AccountDetailsEditor accountId={account.id} name={account.name} note={account.note} />
+          </div>
+        )}
       </Section>
 
       {account.pending_proposal && (
         <Banner type="warning">
           Czeka propozycja „{proposalKindLabel(account.pending_proposal.kind)}” dla tego konta.{' '}
-          <Link href={`${hrefWith(paths.proposals, {}, { kind: account.pending_proposal.kind })}#proposal-${account.pending_proposal.id}`}>
-            Przejdź do propozycji
-          </Link>
-          . Do czasu decyzji statusu konta nie można zmienić ręcznie.
+          <a href={`#proposal-${account.pending_proposal.id}`}>Przejdź do propozycji</a> (w historii poniżej). Do czasu decyzji
+          statusu konta nie można zmienić ręcznie.
         </Banner>
       )}
       {account.at_risk_reason && (
@@ -163,7 +169,7 @@ export async function AccountView(props: AdminViewServerProps) {
         ) : (
           <div className="harcerz-items">
             {account.proposals.map((proposal) => (
-              <ProposalCard key={proposal.id} proposal={proposal} paths={paths} />
+              <ProposalCard key={proposal.id} proposal={proposal} paths={paths} canAct={ctx.canAct} />
             ))}
           </div>
         )}

@@ -3,11 +3,12 @@
 // The optimistic value lasts while the server action runs; then the page re-rendered by refresh() takes over.
 // After a failure there is no refresh, so the cards fall back to what the server last rendered (the rollback).
 import { toast } from '@payloadcms/ui';
-import { createContext, useCallback, useContext, useMemo, useOptimistic, useTransition, type ReactNode } from 'react';
-import { reviewItems, type ActionResult } from '@/lib/harcerz/actions';
+import { createContext, useCallback, useContext, useMemo, useOptimistic, type ReactNode } from 'react';
+import { reviewItems } from '@/lib/harcerz/actions';
 import { POSTS, plural } from '@/lib/harcerz/format';
 import { ACTION_MESSAGES } from '@/lib/harcerz/messages';
 import type { ReviewStatus } from '@/lib/harcerz/types';
+import { useAction } from '../useAction';
 import { applyVerdicts, type Overrides } from './state';
 
 type ReviewContextValue = {
@@ -27,26 +28,20 @@ const BULK_DONE: Record<ReviewStatus, string> = { selected: 'Wybrano', rejected:
 
 export function ReviewProvider({ children }: { children: ReactNode }) {
   const [overrides, addOptimistic] = useOptimistic<Overrides, { ids: number[]; status: ReviewStatus }>({}, applyVerdicts);
-  const [isPending, startTransition] = useTransition();
+  const { run, isPending } = useAction();
 
   const review = useCallback(
     (ids: number[], status: ReviewStatus) => {
       if (ids.length === 0) return;
-      startTransition(async () => {
-        addOptimistic({ ids, status });
-        let result: ActionResult<{ updated: number; missing: number }>;
-        try {
-          result = await reviewItems(ids, status);
-        } catch {
-          // network failure, or an action id from a previous deployment ("Failed to find Server Action")
-          result = { ok: false, kind: 'unavailable', message: ACTION_MESSAGES.transportFailure };
-        }
-        if (!result.ok) toast.error(result.message);
-        else if (result.missing > 0) toast.warning(ACTION_MESSAGES.staleItems);
-        else if (ids.length > 1) toast.success(`${BULK_DONE[status]} ${plural(result.updated, POSTS)}.`);
+      run(() => reviewItems(ids, status), {
+        before: () => addOptimistic({ ids, status }),
+        onSuccess: (result) => {
+          if (result.missing > 0) toast.warning(ACTION_MESSAGES.staleItems);
+          else if (ids.length > 1) toast.success(`${BULK_DONE[status]} ${plural(result.updated, POSTS)}.`);
+        },
       });
     },
-    [addOptimistic],
+    [run, addOptimistic],
   );
 
   const value = useMemo(() => ({ overrides, review, isPending }), [overrides, review, isPending]);
