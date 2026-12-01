@@ -12,13 +12,15 @@ import { useAction } from '../useAction';
 type Props = {
   /** Path of the Konta screen; an account's page is `${accountsPath}/${id}`. */
   accountsPath: string;
+  /** Open on arrival, e.g. from the "+" on the dashboard widget (?add=1). */
+  initialOpen?: boolean;
 };
 
 const EMPTY = { url: '', name: '', note: '' };
 
-export function AddAccountForm({ accountsPath }: Props) {
+export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
   const { run, isPending } = useAction();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [existing, setExisting] = useState<ExistingAccount | null>(null);

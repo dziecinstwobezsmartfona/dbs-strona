@@ -103,6 +103,7 @@ export interface Config {
   };
   locale: null;
   widgets: {
+    harcerz: HarcerzWidget;
     collections: CollectionsWidget;
   };
   user: User;
@@ -543,6 +544,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "harcerz_widget".
+ */
+export interface HarcerzWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

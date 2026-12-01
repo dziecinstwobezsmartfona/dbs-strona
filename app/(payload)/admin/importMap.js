@@ -32,6 +32,7 @@ import { ItemsView as ItemsView_56ae82a587b55b565d034ca781d86fee } from '../../.
 import { AccountsView as AccountsView_98cb0d6e2d8568ffa5a04190e00e6372 } from '../../../components/admin/harcerz/views/AccountsView'
 import { AccountView as AccountView_757b705b7bbcbde81fe6c098e5ee4ebf } from '../../../components/admin/harcerz/views/AccountView'
 import { ProposalsView as ProposalsView_9a8d719edd74326a9f97cf2092ca92f6 } from '../../../components/admin/harcerz/views/ProposalsView'
+import { HarcerzWidget as HarcerzWidget_bd73adc9b9ea25478478252c44a16fb5 } from '../../../components/admin/harcerz/HarcerzWidget'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -71,6 +72,7 @@ export const importMap = {
   "/components/admin/harcerz/views/AccountsView#AccountsView": AccountsView_98cb0d6e2d8568ffa5a04190e00e6372,
   "/components/admin/harcerz/views/AccountView#AccountView": AccountView_757b705b7bbcbde81fe6c098e5ee4ebf,
   "/components/admin/harcerz/views/ProposalsView#ProposalsView": ProposalsView_9a8d719edd74326a9f97cf2092ca92f6,
+  "/components/admin/harcerz/HarcerzWidget#HarcerzWidget": HarcerzWidget_bd73adc9b9ea25478478252c44a16fb5,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

@@ -1,7 +1,9 @@
-// "Harcerz" group in the admin nav (admin.components.afterNavLinks). No API calls: the nav must never wait on harcerz-api.
+// "Harcerz" group in the admin nav (admin.components.afterNavLinks). No API calls here: the nav must never wait on
+// harcerz-api, so the client part loads the counts after render.
 import type { ServerProps } from 'payload';
 import { HarcerzNavLinks } from './HarcerzNavLinks';
 import { harcerzPaths } from './paths';
+import './harcerz.scss';
 
 export function HarcerzNav({ user, payload }: ServerProps) {
   if (!user) return null;
@@ -9,10 +11,10 @@ export function HarcerzNav({ user, payload }: ServerProps) {
   return (
     <HarcerzNavLinks
       links={[
-        { href: paths.overview, label: 'Przegląd', exact: true },
+        { href: paths.overview, label: 'Przegląd', exact: true, count: 'pendingItems' },
         { href: paths.items, label: 'Do przetworzenia' },
         { href: paths.accounts, label: 'Konta' },
-        { href: paths.proposals, label: 'Propozycje kont' },
+        { href: paths.proposals, label: 'Propozycje kont', count: 'pendingProposals' },
       ]}
       // the digest view belongs to Przegląd
       aliases={{ [`${paths.overview}/digests`]: paths.overview }}

@@ -11,6 +11,7 @@ import { checkRole } from '@/collections/users/access/checkRole';
 import * as client from './client';
 import type { HarcerzError, HarcerzErrorKind } from './client';
 import { ACTION_MESSAGES, PROBLEM_MESSAGES } from './messages';
+import { getSummaryCached, invalidateSummary } from './summaryCache';
 import {
   BULK_REVIEW_MAX,
   accountEditSchema,
@@ -41,7 +42,28 @@ async function editor(): Promise<{ actor: string } | ActionFailure> {
 
 const isFailure = (value: object): value is ActionFailure => 'ok' in value && value.ok === false;
 
+/** After a change that moves the to-do counts: drop the cached summary, then re-render the page. */
+function countsChanged() {
+  invalidateSummary();
+  refresh();
+}
+
 const idSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+
+// ---------------------------------------------------------------- to-do counts (nav badge)
+
+export type HarcerzCounts = { pendingItems: number; pendingProposals: number };
+
+/** The counts behind the nav badge, for any logged-in user; null when logged out or the API can't say. */
+export async function getHarcerzCounts(): Promise<HarcerzCounts | null> {
+  const payload = await getPayload({ config });
+  const { user } = await payload.auth({ headers: await headers() });
+  if (!user) return null;
+  const result = await getSummaryCached();
+  if (!result.ok) return null;
+  const { pending_items, pending_proposals } = result.data;
+  return { pendingItems: pending_items, pendingProposals: pending_proposals.add + pending_proposals.remove };
+}
 
 // ---------------------------------------------------------------- item verdicts
 
@@ -74,7 +96,7 @@ export async function reviewItems(
       const result = await client.reviewItems(unique.slice(start, start + BULK_REVIEW_MAX), status, who.actor);
       if (!result.ok) {
         if (updated + missing === 0) return apiFailure(result);
-        refresh(); // earlier chunks were saved: show them
+        countsChanged(); // earlier chunks were saved: show them
         return apiFailure(result, `${PROBLEM_MESSAGES[result.kind]} ${ACTION_MESSAGES.partiallySaved}`);
       }
       updated += result.data.updated.length;
@@ -82,7 +104,7 @@ export async function reviewItems(
     }
   }
 
-  refresh();
+  countsChanged();
   return { ok: true, updated, missing };
 }
 
@@ -97,12 +119,12 @@ export async function decideProposal(id: number, accept: boolean): Promise<Actio
   const result = await client.decideProposal(id, accept, who.actor);
   if (!result.ok) {
     if (result.kind === 'conflict' || result.kind === 'not_found') {
-      refresh(); // someone else decided it, or it's gone: show the current state
+      countsChanged(); // someone else decided it, or it's gone: show the current state
       return apiFailure(result, result.kind === 'conflict' ? ACTION_MESSAGES.proposalDecided : ACTION_MESSAGES.proposalNotFound);
     }
     return apiFailure(result);
   }
-  refresh();
+  countsChanged();
   return { ok: true, accountStatus: result.data.account.status };
 }
 

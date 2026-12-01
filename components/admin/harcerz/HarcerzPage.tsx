@@ -9,6 +9,7 @@ import { formatAdminURL } from 'payload/shared';
 import type { ReactNode } from 'react';
 import { checkRole } from '@/collections/users/access/checkRole';
 import type { User } from '@/payload-types';
+import { hrefWith, type SearchParams } from '@/lib/harcerz/params';
 import { harcerzPaths, type HarcerzPaths } from './paths';
 import './harcerz.scss';
 
@@ -33,7 +34,9 @@ export function harcerzContext(props: AdminViewServerProps): HarcerzContext {
   const user = req.user as User | null;
   if (!user) {
     const login = formatAdminURL({ adminRoute, path: req.payload.config.admin.routes.login, relative: true });
-    redirect(`${login}?redirect=${encodeURIComponent(path)}`);
+    // come back to the same page, filters included
+    const back = hrefWith(path, props.searchParams as SearchParams, { cursor: null });
+    redirect(`${login}?redirect=${encodeURIComponent(back)}`);
   }
   return { paths: harcerzPaths(adminRoute), path, user, canAct: checkRole(['admin', 'editor'], user) };
 }

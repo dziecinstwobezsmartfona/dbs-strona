@@ -16,6 +16,9 @@ type Handlers<R extends Result> = {
   onFailure?: (result: Extract<R, { ok: false }>) => boolean | void;
 };
 
+/** Fired on window after a successful change, so other parts of the page (the nav badge) can reload. */
+export const HARCERZ_CHANGED_EVENT = 'harcerz:changed';
+
 const TRANSPORT_FAILURE: ActionFailure = { ok: false, kind: 'unavailable', message: ACTION_MESSAGES.transportFailure };
 
 export function useAction() {
@@ -30,8 +33,10 @@ export function useAction() {
       } catch {
         result = TRANSPORT_FAILURE as R;
       }
-      if (result.ok) handlers.onSuccess?.(result as Extract<R, { ok: true }>);
-      else if (!handlers.onFailure?.(result as Extract<R, { ok: false }>)) toast.error(result.message);
+      if (result.ok) {
+        window.dispatchEvent(new Event(HARCERZ_CHANGED_EVENT));
+        handlers.onSuccess?.(result as Extract<R, { ok: true }>);
+      } else if (!handlers.onFailure?.(result as Extract<R, { ok: false }>)) toast.error(result.message);
     });
   }, []);
 

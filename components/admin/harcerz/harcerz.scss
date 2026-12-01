@@ -632,3 +632,78 @@ a.harcerz-card {
     font-size: 0.875rem;
   }
 }
+
+// ---------------------------------------------------------------- dashboard widget (Step 5)
+// Mirrors Payload's CollectionCards layout (widgets/CollectionCards/index.scss), whose styles only load when the
+// Collections widget is on the dashboard.
+
+.harcerz-widget {
+  display: flex;
+  width: 100%;
+  --cols: 5;
+
+  &__group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--base);
+  }
+
+  &__label {
+    margin: 0;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  &__card-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+
+    .card {
+      height: 100%;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 1440px) {
+    --cols: 4;
+  }
+
+  @media (max-width: 1024px) {
+    --cols: 2;
+  }
+
+  @media (max-width: 400px) {
+    --cols: 1;
+  }
+}
+
+// nav badge
+.harcerz-nav-count {
+  margin-left: auto;
+  padding: 0 calc(var(--base) * 0.3);
+  min-width: 1.4em;
+  border-radius: 999px;
+  background: var(--theme-elevation-150);
+  color: var(--theme-elevation-900);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.nav__link:has(.harcerz-nav-count) {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--base) * 0.4);
+}
