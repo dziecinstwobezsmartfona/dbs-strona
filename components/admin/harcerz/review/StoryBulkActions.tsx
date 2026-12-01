@@ -1,7 +1,7 @@
 'use client';
 // "Select / reject all pending items of this story". Rejecting is the destructive one, so it asks first.
 import { useState } from 'react';
-import { POSTS, plural } from '@/lib/harcerz/format';
+import { PUBLICATIONS, plural } from '@/lib/harcerz/format';
 import type { ReviewStatus } from '@/lib/harcerz/types';
 import { useReview } from './ReviewProvider';
 import { pendingIds } from './state';
@@ -18,7 +18,7 @@ export function StoryBulkActions({ items }: Props) {
   if (confirming) {
     return (
       <span className="harcerz-bulk harcerz-bulk--confirm" role="group" aria-label="Potwierdzenie">
-        Odrzucić {plural(ids.length, POSTS)}?
+        Odrzucić {plural(ids.length, PUBLICATIONS)}?
         <button
           type="button"
           className="harcerz-bulk__button harcerz-bulk__button--danger"

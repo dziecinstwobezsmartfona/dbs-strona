@@ -11,6 +11,16 @@ const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filt
 
 export type ExamplePost = { url?: string; relevance?: number; reason?: string; excerpt?: string };
 
+/** A website's profile from the discovery check (`check.site`); absent for Facebook. */
+export type SiteProfile = {
+  name?: string;
+  kind?: string;
+  language?: string;
+  topics?: string;
+  regular: boolean;
+  reason?: string;
+};
+
 export type Discovery = {
   checkedOn?: string;
   score?: number;
@@ -24,6 +34,7 @@ export type Discovery = {
   maxRelevance?: number;
   latestPost?: string;
   examples: ExamplePost[];
+  site?: SiteProfile;
 };
 
 /** Keys `discovery()` reads, so the rest can be shown generically. */
@@ -34,6 +45,7 @@ export function discovery(data: unknown): Discovery {
   const via = record(d.found_via) ?? {};
   const check = record(d.check) ?? {};
   const examples = Array.isArray(check.examples) ? check.examples : [];
+  const site = record(check.site);
   return {
     checkedOn: str(d.checked_on),
     score: num(d.score),
@@ -52,6 +64,16 @@ export function discovery(data: unknown): Discovery {
       reason: str(e.reason),
       excerpt: str(e.excerpt),
     })),
+    ...(site && {
+      site: {
+        name: str(site.name),
+        kind: str(site.kind),
+        language: str(site.language),
+        topics: str(site.topics),
+        regular: site.regular === true,
+        reason: str(site.reason),
+      },
+    }),
   };
 }
 

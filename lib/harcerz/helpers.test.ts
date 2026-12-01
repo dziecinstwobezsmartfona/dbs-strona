@@ -1,23 +1,49 @@
 import { describe, expect, it } from 'vitest';
 import proposalPage from './__fixtures__/proposal-page.json';
 import { DISCOVERY_KEYS, REMOVAL_KEYS, digestStats, discovery, otherKeys, removalEvidence } from './evidence';
-import { POSTS, formatDate, formatDateTime, formatDay, formatPercent, formatRelative, plural } from './format';
+import {
+  PUBLICATIONS,
+  digestUpdatedLabel,
+  displayUrl,
+  formatDate,
+  formatDateTime,
+  formatDay,
+  formatPercent,
+  formatPostedAt,
+  formatRelative,
+  plural,
+  splitPreprint,
+} from './format';
 import {
   ACCOUNT_SOURCE_LABELS,
   ACCOUNT_STATUS_LABELS,
   PROPOSAL_KIND_LABELS,
+  PLATFORM_LABELS,
   PROPOSAL_STATUS_LABELS,
   REASON_LABELS,
   REVIEW_STATUS_LABELS,
+  SITE_KIND_LABELS,
+  accountLinkLabel,
   accountStatusLabel,
   accountStatusTone,
+  itemLinkLabel,
   outcomeLabel,
+  platformLabel,
   reasonLabel,
   relevanceTone,
   reviewStatusTone,
+  siteKindLabel,
 } from './labels';
 import { accountFilters, accountIdParam, digestDateParam, hrefWith, itemFilters, proposalFilters } from './params';
-import { ACCOUNT_SOURCES, ACCOUNT_STATUSES, PROPOSAL_KINDS, PROPOSAL_REASONS, PROPOSAL_STATUSES, REVIEW_STATUSES } from './types';
+import {
+  ACCOUNT_SOURCES,
+  ACCOUNT_STATUSES,
+  PLATFORMS,
+  PROPOSAL_KINDS,
+  PROPOSAL_REASONS,
+  PROPOSAL_STATUSES,
+  REVIEW_STATUSES,
+} from './types';
 
 describe('labels', () => {
   it.each([
@@ -27,6 +53,7 @@ describe('labels', () => {
     ['proposal kind', PROPOSAL_KINDS, PROPOSAL_KIND_LABELS],
     ['proposal status', PROPOSAL_STATUSES, PROPOSAL_STATUS_LABELS],
     ['reason', PROPOSAL_REASONS, REASON_LABELS],
+    ['platform', PLATFORMS, PLATFORM_LABELS],
   ] as const)('every %s has a label', (_name, values, labels) => {
     expect(Object.keys(labels).sort()).toEqual([...values].sort());
   });
@@ -35,6 +62,26 @@ describe('labels', () => {
     expect(reasonLabel('brand_new_reason')).toBe('brand_new_reason');
     expect(reasonLabel(null)).toBe('—');
     expect(accountStatusLabel('toString')).toBe('toString'); // no prototype lookups
+  });
+
+  it('labels platforms, and shows an unknown platform as plain text', () => {
+    expect([platformLabel('facebook'), platformLabel('web'), platformLabel('research')]).toEqual(['Facebook', 'Strona / blog', 'Badania']);
+    expect(platformLabel('mastodon')).toBe('mastodon');
+  });
+
+  it('labels links by platform, with a neutral fallback', () => {
+    expect(itemLinkLabel('research')).toBe('Otwórz publikację');
+    expect(itemLinkLabel('web')).toBe('Otwórz artykuł');
+    expect(itemLinkLabel('mastodon')).toBe('Otwórz');
+    expect(accountLinkLabel('research')).toBe('Otwórz wyszukiwanie');
+    expect(accountLinkLabel('toString')).toBe('Otwórz');
+  });
+
+  it('labels every website kind', () => {
+    expect(Object.keys(SITE_KIND_LABELS)).toHaveLength(10);
+    expect(siteKindLabel('public_institution')).toBe('Instytucja publiczna');
+    expect(siteKindLabel('podcast')).toBe('podcast');
+    expect(siteKindLabel(undefined)).toBe('—');
   });
 
   it('labels outcomes, including "unchanged"', () => {
@@ -83,6 +130,43 @@ describe('format', () => {
     expect(formatRelative('2026-12-01T09:00:00Z', now)).toBe('3 godziny temu');
     expect(formatRelative('2026-12-01T11:59:40Z', now)).toBe('przed chwilą');
     expect(formatRelative(null, now)).toBe('—');
+  });
+
+  it('shows only the day for items dated at midnight, without shifting it', () => {
+    expect(formatPostedAt('2026-11-30T00:00:00Z')).toBe('30 listopada 2026');
+    expect(formatPostedAt('2026-11-30T00:00:00+00:00')).toBe('30 listopada 2026');
+    expect(formatPostedAt('2026-11-30T00:00:00')).toBe('30 listopada 2026');
+    expect(formatPostedAt('2026-07-01T00:00:00.000Z')).toBe('1 lipca 2026');
+    // a real time, even one that is midnight in Warsaw, keeps date and time
+    expect(formatPostedAt('2026-11-29T23:00:00Z')).toMatch(/30 lis 2026.*00:00/);
+    expect(formatPostedAt('2026-11-30T08:15:00Z')).toMatch(/30 lis 2026.*09:15/);
+    expect(formatPostedAt(null)).toBe('—');
+  });
+
+  it('says when a digest was updated by a later run', () => {
+    const created = '2026-12-01T05:00:05Z';
+    expect(digestUpdatedLabel(created, created)).toBeNull();
+    expect(digestUpdatedLabel(created, '2026-12-01T05:00:40Z')).toBeNull(); // same run
+    expect(digestUpdatedLabel(created, '2026-12-01T13:05:11Z')).toBe('Zaktualizowano 14:05');
+    expect(digestUpdatedLabel(created, '2026-12-02T07:00:00Z')).toMatch(/^Zaktualizowano 2 gru 2026.*08:00$/);
+    expect(digestUpdatedLabel('nonsense', created)).toBeNull();
+  });
+
+  it('splits the preprint marker off a journal name', () => {
+    expect(splitPreprint('Pediatrics (preprint)')).toEqual({ author: 'Pediatrics', preprint: true });
+    expect(splitPreprint('medRxiv (Preprint) ')).toEqual({ author: 'medRxiv', preprint: true });
+    expect(splitPreprint('The Lancet')).toEqual({ author: 'The Lancet', preprint: false });
+    expect(splitPreprint(null)).toEqual({ author: null, preprint: false });
+  });
+
+  it('makes long, encoded URLs readable', () => {
+    const search = 'https://pubmed.ncbi.nlm.nih.gov/?term=%28%22screen+time%22%5BTitle%5D%29+AND+child*';
+    expect(displayUrl(search, 200)).toEqual({ text: 'pubmed.ncbi.nlm.nih.gov/?term=("screen time"[Title]) AND child*', full: 'pubmed.ncbi.nlm.nih.gov/?term=("screen time"[Title]) AND child*' });
+    const short = displayUrl(search, 30);
+    expect(short.text).toHaveLength(30);
+    expect(short.text.endsWith('…')).toBe(true);
+    expect(displayUrl('https://www.afterbabel.com/').text).toBe('afterbabel.com');
+    expect(displayUrl('https://example.org/100%-sure').text).toBe('example.org/100%-sure');
   });
 
   it('formats rates', () => {
@@ -151,6 +235,8 @@ describe('query filters', () => {
   it('parses account and proposal filters', () => {
     expect(accountFilters({ status: 'paused', source: 'seed' })).toEqual({ status: 'paused', source: 'seed' });
     expect(accountFilters({ status: 'archived' })).toEqual({});
+    expect(accountFilters({ platform: 'research' })).toEqual({ platform: 'research' });
+    expect(accountFilters({ platform: 'myspace' })).toEqual({});
     expect(proposalFilters({})).toEqual({ status: 'pending' });
     expect(proposalFilters({ status: 'all', kind: 'remove' })).toEqual({ status: 'all', kind: 'remove' });
     expect(proposalFilters({ status: 'nope', kind: 'nope' })).toEqual({ status: 'pending' });
@@ -177,15 +263,15 @@ describe('hrefWith', () => {
 
 describe('plural', () => {
   it('picks Polish plural forms', () => {
-    expect([1, 2, 4, 5, 12, 22, 25, 0].map((n) => plural(n, POSTS))).toEqual([
-      '1 post',
-      '2 posty',
-      '4 posty',
-      '5 postów',
-      '12 postów',
-      '22 posty',
-      '25 postów',
-      '0 postów',
+    expect([1, 2, 4, 5, 12, 22, 25, 0].map((n) => plural(n, PUBLICATIONS))).toEqual([
+      '1 publikacja',
+      '2 publikacje',
+      '4 publikacje',
+      '5 publikacji',
+      '12 publikacji',
+      '22 publikacje',
+      '25 publikacji',
+      '0 publikacji',
     ]);
   });
 });
@@ -199,6 +285,20 @@ describe('evidence', () => {
     expect(d.examples).toHaveLength(2);
     expect(d.examples[0]).toMatchObject({ relevance: 9, excerpt: 'tekst 3' });
     expect(otherKeys(add.evidence, DISCOVERY_KEYS)).toEqual({});
+    expect(d.site).toBeUndefined(); // a Facebook proposal has no site profile
+  });
+
+  it("reads a website's profile", () => {
+    const website = proposalPage.data[3];
+    expect(discovery(website.evidence).site).toEqual({
+      name: 'tekst 9',
+      kind: 'research',
+      language: 'pl',
+      topics: 'tekst 10',
+      regular: true,
+      reason: 'tekst 11',
+    });
+    expect(discovery({ check: { site: { name: null, regular: 'yes' } } }).site).toEqual({ regular: false });
   });
 
   it('reads removal evidence', () => {

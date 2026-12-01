@@ -1,7 +1,7 @@
 // A digest item, and a story with its items. The content is server-rendered; ItemFrame (client) adds the
 // verdict state and, inside a ReviewProvider, the Wybierz / Odrzuć toggle.
 import Link from 'next/link';
-import { formatDateTime, formatDay, plural, POSTS } from '@/lib/harcerz/format';
+import { formatDateTime, formatDay, plural, PUBLICATIONS } from '@/lib/harcerz/format';
 import { relevanceTone } from '@/lib/harcerz/labels';
 import type { Item, Story } from '@/lib/harcerz/types';
 import type { HarcerzPaths } from './paths';
@@ -56,7 +56,7 @@ export function StoryBlock({ story, paths }: { story: Story; paths: HarcerzPaths
         <h3 className="harcerz-story__title">{story.title ?? 'Pozostałe'}</h3>
         {story.category && <Tone tone="light-gray">{story.category}</Tone>}
         {story.is_follow_up && <Tone tone="warning">kontynuacja</Tone>}
-        <span className="harcerz-muted">{plural(story.items.length, POSTS)}</span>
+        <span className="harcerz-muted">{plural(story.items.length, PUBLICATIONS)}</span>
         {/* renders nothing outside a ReviewProvider (viewers) */}
         <StoryBulkActions items={story.items.map(({ id, review_status }) => ({ id, review_status }))} />
       </div>

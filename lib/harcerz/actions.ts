@@ -70,8 +70,8 @@ export async function getHarcerzCounts(): Promise<HarcerzCounts | null> {
 const reviewInput = z.object({ ids: z.array(idSchema).min(1).max(MAX_IDS), status: reviewStatus });
 
 /**
- * Sets the verdict on items. One id uses PATCH, more go in chunks of 200. Ids that no longer exist (the digest was
- * replaced and its pending items got new ids) are counted in `missing`; that isn't a failure.
+ * Sets the verdict on items. One id uses PATCH (a 404 is a failure: a wrong id), more go in chunks of 200, where ids
+ * that don't exist are counted in `missing` rather than failing the rest. Item ids are stable across same-day runs.
  */
 export async function reviewItems(
   ids: number[],
@@ -88,9 +88,8 @@ export async function reviewItems(
 
   if (unique.length === 1) {
     const result = await client.reviewItem(unique[0], status, who.actor);
-    if (result.ok) updated = 1;
-    else if (result.kind === 'not_found') missing = 1;
-    else return apiFailure(result);
+    if (!result.ok) return apiFailure(result, result.kind === 'not_found' ? ACTION_MESSAGES.itemNotFound : undefined);
+    updated = 1;
   } else {
     for (let start = 0; start < unique.length; start += BULK_REVIEW_MAX) {
       const result = await client.reviewItems(unique.slice(start, start + BULK_REVIEW_MAX), status, who.actor);
@@ -148,11 +147,16 @@ export async function updateAccount(id: number, edit: z.input<typeof accountEdit
 }
 
 export type ExistingAccount = { id: number; url: string; name: string | null; status: AccountStatus };
+/** The account as stored: the API normalizes the URL and picks the platform when none was given. */
+export type CreatedAccount = { accountId: number; url: string; platform: string };
 
-/** Adds a Facebook account by hand. If it already exists, the failure carries it, so the UI can offer to restore it. */
+/**
+ * Adds an account by hand (Facebook page, website or research search). If it already exists, the failure carries
+ * it, so the UI can offer to restore it. A 422 carries the API's reason (e.g. a news portal it won't follow).
+ */
 export async function createAccount(
   input: z.input<typeof newAccountSchema>,
-): Promise<ActionResult<{ accountId: number }> | (ActionFailure & { existing: ExistingAccount })> {
+): Promise<ActionResult<CreatedAccount> | (ActionFailure & { existing: ExistingAccount })> {
   const parsed = newAccountSchema.safeParse(input);
   if (!parsed.success) return fail('invalid_input', parsed.error.issues[0]?.message ?? ACTION_MESSAGES.invalidInput);
   const who = await editor();
@@ -165,8 +169,12 @@ export async function createAccount(
       const { id, url, name, status } = existing;
       return { ...apiFailure(result, ACTION_MESSAGES.accountExists), existing: { id, url, name, status } };
     }
+    if (result.status === 422) {
+      // FastAPI's own validation errors send `detail` as a list, not a string: no reason to show then
+      return apiFailure(result, result.detail ? `${ACTION_MESSAGES.accountRejected} ${result.detail}` : ACTION_MESSAGES.invalidInput);
+    }
     return apiFailure(result);
   }
   refresh();
-  return { ok: true, accountId: result.data.id };
+  return { ok: true, accountId: result.data.id, url: result.data.url, platform: result.data.platform };
 }

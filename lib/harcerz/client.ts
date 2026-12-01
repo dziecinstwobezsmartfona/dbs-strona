@@ -34,7 +34,7 @@ export type HarcerzErrorKind =
   | 'not_configured' // HARCERZ_API_URL or HARCERZ_API_TOKEN is not set
   | 'unauthorized' // 401: unknown or missing token
   | 'read_only' // 403: the token is ro, the call writes
-  | 'not_found' // 404: e.g. an item whose digest was replaced (reload)
+  | 'not_found' // 404: no such id
   | 'conflict' // 409: see `conflict` for the endpoint's body
   | 'invalid' // 422, another 4xx, or a response that doesn't match the contract
   | 'unavailable'; // 5xx, timeout or network error
@@ -188,11 +188,11 @@ export const listProposals = (filters: ProposalFilters = {}) =>
 
 // ---------------------------------------------------------------- writes (need an rw token)
 
-/** 404: the item no longer exists (its digest was replaced): reload the digest. */
+/** 404: no such item (a wrong id). */
 export const reviewItem = (itemId: number, reviewStatus: ReviewStatus, actor?: string | null) =>
   request(`/v1/items/${id(itemId)}`, { method: 'PATCH', body: { review_status: reviewStatus }, actor, schema: itemSchema });
 
-/** Up to 200 ids. Ids that no longer exist come back in `missing`; that isn't an error. */
+/** Up to 200 ids. Ids that don't exist come back in `missing`; that isn't an error. */
 export const reviewItems = (ids: number[], reviewStatus: ReviewStatus, actor?: string | null) =>
   request('/v1/items/review', {
     method: 'POST',

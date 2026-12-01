@@ -70,6 +70,48 @@
           "reviewed_at": null
         }
       ]
+    },
+    {
+      "title": "tekst 27",
+      "summary": null,
+      "category": "research",
+      "is_follow_up": false,
+      "items": [
+        {
+          "id": 48,
+          "digest_id": 13,
+          "digest_date": "2000-01-01",
+          "account_id": 36,
+          "account_name": "tekst 28",
+          "platform": "research",
+          "author": "Pediatrics (preprint)",
+          "url": "https://doi.org/10.1000/example.1",
+          "posted_at": "1999-12-30T00:00:00Z",
+          "excerpt": "tekst 29\nPediatrics \u00b7 1999-12-30 \u00b7 cohort study \u00b7 tekst 30\ntekst 31",
+          "category": "research",
+          "relevance": 9,
+          "story_title": "tekst 27",
+          "review_status": "pending",
+          "reviewed_at": null
+        },
+        {
+          "id": 49,
+          "digest_id": 13,
+          "digest_date": "2000-01-01",
+          "account_id": 37,
+          "account_name": "tekst 32",
+          "platform": "web",
+          "author": "tekst 32",
+          "url": "https://example.org/blog/tekst-33",
+          "posted_at": "1999-12-31T00:00:00Z",
+          "excerpt": "tekst 33\ntekst 34",
+          "category": "research",
+          "relevance": 8,
+          "story_title": "tekst 27",
+          "review_status": "pending",
+          "reviewed_at": null
+        }
+      ]
     }
   ],
   "ideas": [
@@ -84,10 +126,10 @@
   },
   "langsmith_trace_url": null,
   "counts": {
-    "pending": 3,
+    "pending": 5,
     "selected": 0,
     "rejected": 0
   },
   "created_at": "2026-12-01T09:00:05.828772Z",
-  "updated_at": "2026-12-01T09:00:05.828772Z"
+  "updated_at": "2026-12-01T13:05:11.104512Z"
 }
