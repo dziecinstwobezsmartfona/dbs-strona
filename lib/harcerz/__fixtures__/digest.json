@@ -1,0 +1,93 @@
+{
+  "id": 13,
+  "digest_date": "2000-01-01",
+  "headline": "tekst 7",
+  "summary": "tekst 8",
+  "stories": [
+    {
+      "title": "tekst 9",
+      "summary": "tekst 10",
+      "category": null,
+      "is_follow_up": false,
+      "items": [
+        {
+          "id": 46,
+          "digest_id": 13,
+          "digest_date": "2000-01-01",
+          "account_id": 35,
+          "account_name": "tekst 11",
+          "platform": "facebook",
+          "author": "tekst 12",
+          "url": "https://facebook.com/example-4/posts/1",
+          "posted_at": "2000-01-01T08:00:00Z",
+          "excerpt": "tekst 13",
+          "category": "research",
+          "relevance": 10,
+          "story_title": "tekst 14",
+          "review_status": "pending",
+          "reviewed_at": null
+        },
+        {
+          "id": 45,
+          "digest_id": 13,
+          "digest_date": "2000-01-01",
+          "account_id": 35,
+          "account_name": "tekst 15",
+          "platform": "facebook",
+          "author": "tekst 16",
+          "url": "https://facebook.com/example-4/posts/1",
+          "posted_at": "2000-01-01T08:00:00Z",
+          "excerpt": "tekst 17",
+          "category": "research",
+          "relevance": 9,
+          "story_title": "tekst 18",
+          "review_status": "pending",
+          "reviewed_at": null
+        }
+      ]
+    },
+    {
+      "title": "tekst 19",
+      "summary": "tekst 20",
+      "category": null,
+      "is_follow_up": false,
+      "items": [
+        {
+          "id": 47,
+          "digest_id": 13,
+          "digest_date": "2000-01-01",
+          "account_id": 35,
+          "account_name": "tekst 21",
+          "platform": "facebook",
+          "author": "tekst 22",
+          "url": "https://facebook.com/example-4/posts/1",
+          "posted_at": "2000-01-01T08:00:00Z",
+          "excerpt": "tekst 23",
+          "category": "research",
+          "relevance": 8,
+          "story_title": "tekst 24",
+          "review_status": "pending",
+          "reviewed_at": null
+        }
+      ]
+    }
+  ],
+  "ideas": [
+    {
+      "angle": "tekst 25",
+      "title": "tekst 26",
+      "format": "post"
+    }
+  ],
+  "stats": {
+    "test": true
+  },
+  "langsmith_trace_url": null,
+  "counts": {
+    "pending": 3,
+    "selected": 0,
+    "rejected": 0
+  },
+  "created_at": "2026-12-01T09:00:05.828772Z",
+  "updated_at": "2026-12-01T09:00:05.828772Z"
+}
