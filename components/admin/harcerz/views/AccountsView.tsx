@@ -28,7 +28,7 @@ export async function AccountsView(props: AdminViewServerProps) {
   const result = await listAccounts({ limit: ACCOUNTS_PER_PAGE, ...filters });
 
   return (
-    <HarcerzPage view={props} ctx={ctx} title="Konta" crumbs={[{ label: 'Konta' }]} tab="accounts">
+    <HarcerzPage view={props} ctx={ctx} title="Źródła" crumbs={[{ label: 'Źródła' }]} tab="accounts">
       {ctx.canAct && (
         <Section>
           <AddAccountForm accountsPath={paths.accounts} initialOpen={first(searchParams, 'add') === '1'} />
@@ -63,14 +63,14 @@ export async function AccountsView(props: AdminViewServerProps) {
         {!result.ok ? (
           <ApiProblem error={result} />
         ) : result.data.data.length === 0 ? (
-          <Empty>Brak kont dla tych filtrów.</Empty>
+          <Empty>Brak źródeł dla tych filtrów.</Empty>
         ) : (
           <>
             <div className="harcerz-table-wrap">
               <table className="harcerz-table">
                 <thead>
                   <tr>
-                    <th>Konto</th>
+                    <th>Źródło</th>
                     <th>Status</th>
                     <th>Źródło</th>
                     <th className="num" title="Udane / wszystkie sprawdzenia w okresie przeglądu">

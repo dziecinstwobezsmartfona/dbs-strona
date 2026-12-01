@@ -61,8 +61,8 @@ export function HarcerzPage({ view, ctx, title, crumbs = [], tab, children }: Pr
   const tabs: { key: Tab; label: string; href: string }[] = [
     { key: 'overview', label: 'Przegląd', href: paths.overview },
     { key: 'items', label: 'Do przetworzenia', href: paths.items },
-    { key: 'accounts', label: 'Konta', href: paths.accounts },
-    { key: 'proposals', label: 'Propozycje kont', href: paths.proposals },
+    { key: 'accounts', label: 'Źródła', href: paths.accounts },
+    { key: 'proposals', label: 'Propozycje źródeł', href: paths.proposals },
   ];
   return (
     <DefaultTemplate

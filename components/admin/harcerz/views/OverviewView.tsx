@@ -42,13 +42,13 @@ export async function OverviewView(props: AdminViewServerProps) {
             <Link className="harcerz-card" href={hrefWith(paths.proposals, {}, { kind: 'add' })} prefetch={false}>
               <span className="harcerz-card__number">{summary.data.pending_proposals.add}</span>
               <span className="harcerz-card__meta">
-                Propozycje dodania konta
+                Propozycje dodania źródła
               </span>
             </Link>
             <Link className="harcerz-card" href={hrefWith(paths.proposals, {}, { kind: 'remove' })} prefetch={false}>
               <span className="harcerz-card__number">{summary.data.pending_proposals.remove}</span>
               <span className="harcerz-card__meta">
-                Propozycje usunięcia konta
+                Propozycje usunięcia źródła
               </span>
             </Link>
             {summary.data.latest_digest && (
@@ -84,7 +84,7 @@ export async function OverviewView(props: AdminViewServerProps) {
                     <th>Data</th>
                     <th>Nagłówek</th>
                     <th>Publikacje</th>
-                    <th className="num">Konta OK / błędy</th>
+                    <th className="num">Źródła OK / błędy</th>
                     <th>Ślad</th>
                   </tr>
                 </thead>

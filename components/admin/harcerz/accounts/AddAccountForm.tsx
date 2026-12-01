@@ -1,5 +1,5 @@
 'use client';
-// "Dodaj konto" on the Konta screen: a Facebook page, a website or a research search. The type is optional (the API
+// "Dodaj źródło" on the Źródła screen: a Facebook page, a website or a research search. The type is optional (the API
 // takes it from the URL). After adding, shows the account as stored, since the API normalizes the URL. If the
 // account already exists, offers to open it, or to restore it when it is out of the agent's list. Stays on the list
 // afterwards (refresh() shows the new row).
@@ -14,7 +14,7 @@ import { canRestore, newAccountInput, type AccountForm } from '../logic';
 import { useAction } from '../useAction';
 
 type Props = {
-  /** Path of the Konta screen; an account's page is `${accountsPath}/${id}`. */
+  /** Path of the Źródła screen; an account's page is `${accountsPath}/${id}`. */
   accountsPath: string;
   /** Open on arrival, e.g. from the "+" on the dashboard widget (?add=1). */
   initialOpen?: boolean;
@@ -41,7 +41,7 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
   if (!open) {
     return (
       <button type="button" className="harcerz-button harcerz-button--primary" onClick={() => setOpen(true)}>
-        + Dodaj konto
+        + Dodaj źródło
       </button>
     );
   }
@@ -52,7 +52,7 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
     setCreated(null);
     run(() => createAccount(newAccountInput(form)), {
       onSuccess: (result) => {
-        toast.success('Dodano konto.');
+        toast.success('Dodano źródło.');
         reset();
         setCreated({ accountId: result.accountId, url: result.url, platform: result.platform });
       },
@@ -67,7 +67,7 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
   const restore = (account: ExistingAccount) =>
     run(() => updateAccount(account.id, { status: 'active' }), {
       onSuccess: () => {
-        toast.success('Przywrócono konto.');
+        toast.success('Przywrócono źródło.');
         reset();
       },
       onFailure: (result) => {
@@ -84,9 +84,9 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
         submit();
       }}
     >
-      <p className="harcerz-card__title">Dodaj konto</p>
+      <p className="harcerz-card__title">Dodaj źródło</p>
       <p className="harcerz-card__meta">
-        Strona na Facebooku, strona internetowa lub blog albo wyszukiwanie publikacji naukowych. Nowe konto jest od razu
+        Strona na Facebooku, strona internetowa lub blog albo wyszukiwanie publikacji naukowych. Nowe źródło jest od razu
         aktywne: agent przeczyta je przy następnym uruchomieniu.
       </p>
       <label>
@@ -150,7 +150,7 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
       {existing && (
         <div className="harcerz-confirm" role="status">
           <span>
-            To konto już jest na liście: <strong>{existing.name || displayUrl(existing.url, 60).text}</strong> ({accountStatusLabel(existing.status)}).
+            To źródło już jest na liście: <strong>{existing.name || displayUrl(existing.url, 60).text}</strong> ({accountStatusLabel(existing.status)}).
           </span>
           <Link href={`${accountsPath}/${existing.id}`} prefetch={false}>
             Otwórz

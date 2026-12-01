@@ -18,7 +18,7 @@ export function ProposalDecision({ proposalId, outcome }: Props) {
   const decide = (accept: boolean) =>
     run(() => decideProposal(proposalId, accept), {
       onSuccess: ({ accountStatus }) =>
-        toast.success(`${accept ? 'Zaakceptowano propozycję' : 'Odrzucono propozycję'}. Konto: ${accountStatusLabel(accountStatus)}.`),
+        toast.success(`${accept ? 'Zaakceptowano propozycję' : 'Odrzucono propozycję'}. Źródło: ${accountStatusLabel(accountStatus)}.`),
     });
 
   const click = (accept: boolean) => {
@@ -36,7 +36,7 @@ export function ProposalDecision({ proposalId, outcome }: Props) {
     return (
       <div className="harcerz-confirm" role="group" aria-label="Potwierdzenie">
         <span>
-          {confirming ? 'Zaakceptować' : 'Odrzucić'} propozycję? Konto będzie: <strong>{status ? accountStatusLabel(status) : 'bez zmian'}</strong>.
+          {confirming ? 'Zaakceptować' : 'Odrzucić'} propozycję? Źródło będzie: <strong>{status ? accountStatusLabel(status) : 'bez zmian'}</strong>.
         </span>
         <button
           type="button"

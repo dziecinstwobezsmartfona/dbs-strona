@@ -48,14 +48,14 @@ function Cards({ paths, canAct, counts }: { paths: HarcerzPaths; canAct: boolean
       <li>
         <Card
           id="card-harcerz-accounts"
-          title="Konta"
+          title="Źródła"
           titleAs="h3"
           href={paths.accounts}
-          buttonAriaLabel="Pokaż konta"
+          buttonAriaLabel="Pokaż źródła"
           actions={
             canAct ? (
               <Button
-                aria-label="Dodaj konto"
+                aria-label="Dodaj źródło"
                 buttonStyle="icon-label"
                 el="link"
                 icon="plus"
@@ -70,10 +70,10 @@ function Cards({ paths, canAct, counts }: { paths: HarcerzPaths; canAct: boolean
       <li>
         <Card
           id="card-harcerz-proposals"
-          title="Propozycje kont"
+          title="Propozycje źródeł"
           titleAs="h3"
           href={paths.proposals}
-          buttonAriaLabel="Pokaż propozycje kont"
+          buttonAriaLabel="Pokaż propozycje źródeł"
           actions={<Count value={counts?.pendingProposals} />}
         />
       </li>

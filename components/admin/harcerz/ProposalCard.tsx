@@ -121,7 +121,7 @@ export function ProposalCard({ proposal, paths, canAct }: Props) {
           <PlatformTag platform={account.platform} />
           <Tone tone={proposal.kind === 'add' ? 'success' : 'error'}>{proposalKindLabel(proposal.kind)}</Tone>
           <Tone tone={proposalStatusTone(proposal.status)}>{proposalStatusLabel(proposal.status)}</Tone>
-          <Tone tone={accountStatusTone(account.status)}>konto: {accountStatusLabel(account.status)}</Tone>
+          <Tone tone={accountStatusTone(account.status)}>źródło: {accountStatusLabel(account.status)}</Tone>
         </span>
       </div>
       <strong>{reasonLabel(proposal.reason)}</strong>

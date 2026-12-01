@@ -32,12 +32,12 @@ export async function AccountView(props: AdminViewServerProps) {
 
   if (!result.ok) {
     return (
-      <HarcerzPage view={props} ctx={ctx} title={`Konto #${id}`} crumbs={[{ label: 'Konta', url: paths.accounts }, { label: `#${id}` }]} tab="accounts">
+      <HarcerzPage view={props} ctx={ctx} title={`Źródło #${id}`} crumbs={[{ label: 'Źródła', url: paths.accounts }, { label: `#${id}` }]} tab="accounts">
         <ApiProblem
           error={result}
           notFound={
             <>
-              Nie ma konta #{id}. <Link href={paths.accounts}>Wróć do listy kont</Link>.
+              Nie ma źródła #{id}. <Link href={paths.accounts}>Wróć do listy źródeł</Link>.
             </>
           }
         />
@@ -55,7 +55,7 @@ export async function AccountView(props: AdminViewServerProps) {
       view={props}
       ctx={ctx}
       title={name}
-      crumbs={[{ label: 'Konta', url: paths.accounts }, { label: name }]}
+      crumbs={[{ label: 'Źródła', url: paths.accounts }, { label: name }]}
       tab="accounts"
     >
       <Section>
@@ -86,13 +86,13 @@ export async function AccountView(props: AdminViewServerProps) {
 
       {account.pending_proposal && (
         <Banner type="warning">
-          Czeka propozycja „{proposalKindLabel(account.pending_proposal.kind)}” dla tego konta.{' '}
+          Czeka propozycja „{proposalKindLabel(account.pending_proposal.kind)}” dla tego źródła.{' '}
           <a href={`#proposal-${account.pending_proposal.id}`}>Przejdź do propozycji</a> (w historii poniżej). Do czasu decyzji
-          statusu konta nie można zmienić ręcznie.
+          statusu źródła nie można zmienić ręcznie.
         </Banner>
       )}
       {account.at_risk_reason && (
-        <Banner type="info">Przy następnym przeglądzie kont agent zaproponuje usunięcie: {reasonLabel(account.at_risk_reason)}.</Banner>
+        <Banner type="info">Przy następnym przeglądzie źródeł agent zaproponuje usunięcie: {reasonLabel(account.at_risk_reason)}.</Banner>
       )}
 
       <Section title="Wyniki w okresie przeglądu">
@@ -111,7 +111,7 @@ export async function AccountView(props: AdminViewServerProps) {
       </Section>
 
       {account.discovery && (
-        <Section title="Jak agent znalazł to konto">
+        <Section title="Jak agent znalazł to źródło">
           <DiscoveryDetails data={account.discovery} />
         </Section>
       )}
@@ -153,12 +153,12 @@ export async function AccountView(props: AdminViewServerProps) {
         title="Ostatnie publikacje w digestach"
         actions={
           <Link href={hrefWith(paths.items, {}, { account_id: account.id, review_status: 'all' })} prefetch={false}>
-            Wszystkie publikacje konta →
+            Wszystkie publikacje źródła →
           </Link>
         }
       >
         {account.items.length === 0 ? (
-          <Empty>To konto nie ma jeszcze publikacji w digestach.</Empty>
+          <Empty>To źródło nie ma jeszcze publikacji w digestach.</Empty>
         ) : (
           <Reviewable canAct={ctx.canAct}>
             <div className="harcerz-items">
@@ -172,7 +172,7 @@ export async function AccountView(props: AdminViewServerProps) {
 
       <Section title="Historia propozycji">
         {account.proposals.length === 0 ? (
-          <Empty>Brak propozycji dla tego konta.</Empty>
+          <Empty>Brak propozycji dla tego źródła.</Empty>
         ) : (
           <div className="harcerz-items">
             {account.proposals.map((proposal) => (

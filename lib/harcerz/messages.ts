@@ -21,7 +21,7 @@ export const ACTION_MESSAGES = {
   partiallySaved: 'Część zmian została zapisana przed błędem.',
   proposalDecided: 'Ta propozycja została już rozstrzygnięta. Lista jest odświeżona.',
   proposalNotFound: 'Ta propozycja już nie istnieje. Lista jest odświeżona.',
-  accountNotFound: 'To konto już nie istnieje.',
-  accountPendingProposal: 'Status tego konta zależy od oczekującej propozycji. Najpierw ją rozstrzygnij.',
-  accountExists: 'To konto już jest na liście.',
+  accountNotFound: 'To źródło już nie istnieje.',
+  accountPendingProposal: 'Status tego źródła zależy od oczekującej propozycji. Najpierw ją rozstrzygnij.',
+  accountExists: 'To źródło już jest na liście.',
 } as const;

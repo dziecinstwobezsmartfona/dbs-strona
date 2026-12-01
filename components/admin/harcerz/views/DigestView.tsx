@@ -57,7 +57,7 @@ export async function DigestView(props: AdminViewServerProps) {
         </span>
         <Facts
           items={[
-            ['Konta sprawdzone / z błędem', `${stats.accountsOk ?? '—'} / ${stats.accountsFailed ?? '—'}`],
+            ['Źródła sprawdzone / z błędem', `${stats.accountsOk ?? '—'} / ${stats.accountsFailed ?? '—'}`],
             ['Odczytane publikacje', stats.postsExtracted ?? '—'],
             ['Istotne publikacje', stats.relevantItems ?? '—'],
             ['Publikacje w digeście', itemCount],
