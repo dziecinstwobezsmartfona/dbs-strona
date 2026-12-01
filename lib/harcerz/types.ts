@@ -60,7 +60,11 @@ export const latestDigestSchema = z.object({
 });
 
 export const summarySchema = z.object({
+  /** Pending items in digests from the review window only (digest_date >= pending_since). */
   pending_items: z.number().int(),
+  review_window_days: z.number().int(),
+  /** First digest date counted in pending_items; pass it as `since` to list the same items. */
+  pending_since: date,
   pending_proposals: pendingProposalsSchema,
   latest_digest: latestDigestSchema.nullable(),
 });
