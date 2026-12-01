@@ -1,10 +1,12 @@
-// A digest item, and a story with its items. Read-only; `actions` is where Step 3 puts the verdict toggle.
+// A digest item, and a story with its items. The content is server-rendered; ItemFrame (client) adds the
+// verdict state and, inside a ReviewProvider, the Wybierz / Odrzuć toggle.
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { formatDateTime, formatDay, plural, POSTS } from '@/lib/harcerz/format';
-import { relevanceTone, reviewStatusLabel, reviewStatusTone } from '@/lib/harcerz/labels';
+import { relevanceTone } from '@/lib/harcerz/labels';
 import type { Item, Story } from '@/lib/harcerz/types';
 import type { HarcerzPaths } from './paths';
+import { ItemFrame } from './review/ItemFrame';
+import { StoryBulkActions } from './review/StoryBulkActions';
 import { ExternalLink, Tone } from './ui';
 
 type ItemCardProps = {
@@ -12,13 +14,12 @@ type ItemCardProps = {
   paths: HarcerzPaths;
   /** Show which digest the item is from (lists across digests). */
   showDigest?: boolean;
-  actions?: ReactNode;
 };
 
-export function ItemCard({ item, paths, showDigest = false, actions }: ItemCardProps) {
+export function ItemCard({ item, paths, showDigest = false }: ItemCardProps) {
   const author = item.author || item.account_name || 'Nieznany autor';
   return (
-    <article className={`harcerz-item harcerz-item--${item.review_status}`} id={`item-${item.id}`}>
+    <ItemFrame id={item.id} status={item.review_status}>
       <div className="harcerz-item__main">
         <div className="harcerz-item__meta">
           {item.account_id ? (
@@ -40,13 +41,11 @@ export function ItemCard({ item, paths, showDigest = false, actions }: ItemCardP
         <div className="harcerz-item__meta">
           {item.relevance != null && <Tone tone={relevanceTone(item.relevance)}>istotność {item.relevance}/10</Tone>}
           {item.category && <Tone tone="light-gray">{item.category}</Tone>}
-          <Tone tone={reviewStatusTone(item.review_status)}>{reviewStatusLabel(item.review_status)}</Tone>
           {showDigest && item.story_title && <span>{item.story_title}</span>}
           <ExternalLink href={item.url}>Otwórz post</ExternalLink>
         </div>
       </div>
-      {actions && <div className="harcerz-item__actions">{actions}</div>}
-    </article>
+    </ItemFrame>
   );
 }
 
@@ -58,6 +57,8 @@ export function StoryBlock({ story, paths }: { story: Story; paths: HarcerzPaths
         {story.category && <Tone tone="light-gray">{story.category}</Tone>}
         {story.is_follow_up && <Tone tone="warning">kontynuacja</Tone>}
         <span className="harcerz-muted">{plural(story.items.length, POSTS)}</span>
+        {/* renders nothing outside a ReviewProvider (viewers) */}
+        <StoryBulkActions items={story.items.map(({ id, review_status }) => ({ id, review_status }))} />
       </div>
       {story.summary && <p className="harcerz-story__summary">{story.summary}</p>}
       {story.title === null && !story.summary && (

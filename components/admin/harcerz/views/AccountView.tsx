@@ -16,6 +16,7 @@ import {
 import { accountIdParam, hrefWith } from '@/lib/harcerz/params';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
 import { ItemCard } from '../ItemCard';
+import { Reviewable } from '../review/Reviewable';
 import { DiscoveryDetails, ProposalCard } from '../ProposalCard';
 import { ApiProblem, Empty, ExternalLink, Facts, Section, Tone } from '../ui';
 
@@ -146,11 +147,13 @@ export async function AccountView(props: AdminViewServerProps) {
         {account.items.length === 0 ? (
           <Empty>To konto nie ma jeszcze postów w digestach.</Empty>
         ) : (
-          <div className="harcerz-items">
-            {account.items.map((item) => (
-              <ItemCard key={item.id} item={item} paths={paths} showDigest />
-            ))}
-          </div>
+          <Reviewable canAct={ctx.canAct}>
+            <div className="harcerz-items">
+              {account.items.map((item) => (
+                <ItemCard key={item.id} item={item} paths={paths} showDigest />
+              ))}
+            </div>
+          </Reviewable>
         )}
       </Section>
 
