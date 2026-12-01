@@ -12,6 +12,9 @@ const dateTimeFormat = new Intl.DateTimeFormat('pl-PL', {
   hour: '2-digit',
   minute: '2-digit',
 });
+const timeFormat = new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+// a sortable day key in Warsaw, to tell whether two timestamps fall on the same day
+const dayKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 const relativeFormat = new Intl.RelativeTimeFormat('pl-PL', { numeric: 'auto' });
 
 const EMPTY = '—';
@@ -36,6 +39,58 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return EMPTY;
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? iso : dateTimeFormat.format(date);
+}
+
+// midnight in the timestamp's own terms: UTC or no offset. Checked on the string, because in Warsaw it reads 01:00 or 02:00.
+const MIDNIGHT = /^(\d{4}-\d{2}-\d{2})T00:00(?::00(?:\.0+)?)?(?:Z|[+-]00:?00)?$/i;
+
+/**
+ * When an item was published. Websites and papers usually give only a date, which arrives as midnight: show just
+ * the day then (unshifted). Anything else gets date and time in Warsaw.
+ */
+export function formatPostedAt(iso: string | null | undefined): string {
+  const midnight = iso ? MIDNIGHT.exec(iso) : null;
+  return midnight ? formatDay(midnight[1]) : formatDateTime(iso);
+}
+
+/** Updates within this many ms of creation are the same run, not a later one. */
+const SAME_RUN_MS = 60_000;
+
+/**
+ * "Zaktualizowano 14:05" when a later run added to the digest (updated_at after created_at), with the date too when
+ * it was another day. Null when the digest hasn't changed since it was created.
+ */
+export function digestUpdatedLabel(createdAt: string, updatedAt: string): string | null {
+  const created = new Date(createdAt);
+  const updated = new Date(updatedAt);
+  if (Number.isNaN(created.getTime()) || Number.isNaN(updated.getTime())) return null;
+  if (updated.getTime() - created.getTime() < SAME_RUN_MS) return null;
+  const sameDay = dayKeyFormat.format(created) === dayKeyFormat.format(updated);
+  return `Zaktualizowano ${sameDay ? timeFormat.format(updated) : dateTimeFormat.format(updated)}`;
+}
+
+const PREPRINT = /\s*\(preprint\)\s*$/i;
+
+/** Research items name the journal as author, with " (preprint)" appended for preprints: split it off. */
+export function splitPreprint(author: string | null | undefined): { author: string | null; preprint: boolean } {
+  if (!author) return { author: null, preprint: false };
+  if (!PREPRINT.test(author)) return { author, preprint: false };
+  return { author: author.replace(PREPRINT, '') || null, preprint: true };
+}
+
+/**
+ * A URL for display: no scheme, no "www.", decoded (research searches are long and URL-encoded, "+" is a space),
+ * and cut to `max` characters with an ellipsis. `full` is the whole decoded text, for a tooltip.
+ */
+export function displayUrl(url: string, max = 60): { text: string; full: string } {
+  let full = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\+/g, ' ');
+  try {
+    full = decodeURIComponent(full);
+  } catch {
+    // a stray "%": keep it encoded
+  }
+  full = full.replace(/\/$/, '');
+  return { text: full.length > max ? `${full.slice(0, max - 1)}…` : full, full };
 }
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -78,7 +133,8 @@ export function pluralWord(count: number, [one, few, many]: [string, string, str
 }
 
 export type PluralForms = [string, string, string];
-export const POSTS: PluralForms = ['post', 'posty', 'postów'];
+/** Digest items of any platform: posts, articles and papers. */
+export const PUBLICATIONS: PluralForms = ['publikacja', 'publikacje', 'publikacji'];
 export const ACCOUNTS: PluralForms = ['konto', 'konta', 'kont'];
 export const PROPOSALS: PluralForms = ['propozycja', 'propozycje', 'propozycji'];
 export const CHECKS: PluralForms = ['sprawdzenie', 'sprawdzenia', 'sprawdzeń'];
