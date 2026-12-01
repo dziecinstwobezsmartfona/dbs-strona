@@ -28,6 +28,16 @@ This website serves as the central hub for the movement, providing information a
 | **Email Service** | [Brevo](https://brevo.com) API |
 | **UI Components** | Custom React components + [Embla Carousel](https://www.embla-carousel.com) |
 
+## Harcerz panel
+
+The Payload admin has a **Harcerz** section (`/admin/harcerz`, plus a dashboard widget and a nav group) for the posts and accounts collected by the harcerz-socjalny agent. Its data lives in a separate service, **harcerz-api**, not in MongoDB.
+
+- **Screens:** overview with digests, a digest with its stories and posts, the queue of selected posts ("Do przetworzenia"), accounts and one account, and account proposals.
+- **Who can do what:** viewers can only read. Editors and admins can select or reject posts, accept or dismiss proposals, and add, pause, remove or restore accounts. Every change is checked again on the server (`lib/harcerz/actions.ts`).
+- **Code:** `lib/harcerz/` (API client, zod schemas for the `/v1` contract, server actions) and `components/admin/harcerz/` (views, widget, nav).
+- **Configuration:** `HARCERZ_API_URL` and `HARCERZ_API_TOKEN` (a read-write token issued for dbs-strona). In production the URL points at harcerz-api over Railway's private network; locally use its public URL. Without them the section shows a "nie skonfigurowano" banner and the rest of the admin works as usual.
+- **API contract:** harcerz-api documents it at `/docs`. `lib/harcerz/__fixtures__/openapi.json` is a copy, and `lib/harcerz/contract.test.ts` fails when the zod schemas drift from it. The test file explains how to refresh the copy.
+
 ---
 
 ## License
@@ -74,6 +84,16 @@ Strona jest centralnym miejscem ruchu: przedstawia inicjatywę, pozwala rodzicom
 | **Przechowywanie mediów** | Magazyn obiektów zgodny z S3 (przez wtyczkę Payload) |
 | **Wysyłka e-maili** | API [Brevo](https://brevo.com) |
 | **Komponenty UI** | Własne komponenty React + [Embla Carousel](https://www.embla-carousel.com) |
+
+## Panel Harcerz
+
+W panelu administracyjnym Payload jest sekcja **Harcerz** (`/admin/harcerz`, a także widżet na pulpicie i grupa w menu) z postami i kontami zebranymi przez agenta harcerz-socjalny. Jej dane są w osobnej usłudze **harcerz-api**, a nie w MongoDB.
+
+- **Ekrany:** przegląd z digestami, digest z historiami i postami, kolejka wybranych postów („Do przetworzenia”), lista kont i pojedyncze konto oraz propozycje kont.
+- **Kto co może:** przeglądający (viewer) tylko czytają. Redaktorzy i administratorzy wybierają lub odrzucają posty, akceptują lub odrzucają propozycje oraz dodają, wstrzymują, usuwają i przywracają konta. Każda zmiana jest ponownie sprawdzana na serwerze (`lib/harcerz/actions.ts`).
+- **Kod:** `lib/harcerz/` (klient API, schematy zod kontraktu `/v1`, akcje serwerowe) i `components/admin/harcerz/` (widoki, widżet, menu).
+- **Konfiguracja:** `HARCERZ_API_URL` i `HARCERZ_API_TOKEN` (token do zapisu wydany dla dbs-strona). Na produkcji adres wskazuje harcerz-api w prywatnej sieci Railway, lokalnie używa się jego publicznego adresu. Bez nich sekcja pokazuje komunikat „nie skonfigurowano”, a reszta panelu działa normalnie.
+- **Kontrakt API:** harcerz-api opisuje go pod `/docs`. `lib/harcerz/__fixtures__/openapi.json` to jego kopia, a `lib/harcerz/contract.test.ts` nie przechodzi, gdy schematy zod się od niej rozjadą. W pliku testu opisano, jak odświeżyć kopię.
 
 ---
 

@@ -1,0 +1,39 @@
+{
+  "data": [
+    {
+      "id": 47,
+      "digest_id": 13,
+      "digest_date": "2000-01-01",
+      "account_id": 35,
+      "account_name": "tekst 27",
+      "platform": "facebook",
+      "author": "tekst 28",
+      "url": "https://facebook.com/example-4/posts/1",
+      "posted_at": "2000-01-01T08:00:00Z",
+      "excerpt": "tekst 29",
+      "category": "research",
+      "relevance": 8,
+      "story_title": "tekst 30",
+      "review_status": "pending",
+      "reviewed_at": null
+    },
+    {
+      "id": 46,
+      "digest_id": 13,
+      "digest_date": "2000-01-01",
+      "account_id": 35,
+      "account_name": "tekst 31",
+      "platform": "facebook",
+      "author": "tekst 32",
+      "url": "https://facebook.com/example-4/posts/1",
+      "posted_at": "2000-01-01T08:00:00Z",
+      "excerpt": "tekst 33",
+      "category": "research",
+      "relevance": 10,
+      "story_title": "tekst 34",
+      "review_status": "pending",
+      "reviewed_at": null
+    }
+  ],
+  "next_cursor": "tekst 35"
+}

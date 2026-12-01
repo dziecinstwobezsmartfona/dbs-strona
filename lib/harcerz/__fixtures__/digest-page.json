@@ -1,0 +1,100 @@
+{
+  "data": [
+    {
+      "id": 4,
+      "digest_date": "2026-11-30",
+      "headline": "tekst 2",
+      "counts": {
+        "pending": 1,
+        "selected": 0,
+        "rejected": 0
+      },
+      "stats": {
+        "errors": [],
+        "run_id": 4,
+        "accounts": [
+          {
+            "url": "https://facebook.com/example-1",
+            "name": "tekst 3",
+            "status": "ok",
+            "blocked": false,
+            "scrolls": 1,
+            "platform": "facebook",
+            "chars_raw": 131,
+            "account_id": 1,
+            "chars_sent": 0,
+            "checked_at": "2026-11-30T22:00:45+00:00",
+            "model_called": false,
+            "posts_on_page": 13,
+            "stopped_early": true,
+            "posts_to_model": 0,
+            "posts_extracted": 0,
+            "posts_skipped_seen": 4,
+            "fallback_whole_page": false
+          },
+          {
+            "url": "https://facebook.com/example-2",
+            "name": "tekst 4",
+            "status": "ok",
+            "blocked": false,
+            "scrolls": 2,
+            "platform": "facebook",
+            "chars_raw": 11168,
+            "account_id": 2,
+            "chars_sent": 4322,
+            "checked_at": "2026-11-30T22:00:57+00:00",
+            "model_called": true,
+            "posts_on_page": 17,
+            "stopped_early": true,
+            "posts_to_model": 3,
+            "posts_extracted": 3,
+            "posts_skipped_seen": 2,
+            "fallback_whole_page": false
+          },
+          {
+            "url": "https://facebook.com/example-3id14",
+            "name": "tekst 5",
+            "status": "ok",
+            "blocked": false,
+            "scrolls": 1,
+            "platform": "facebook",
+            "chars_raw": 16392,
+            "account_id": 3,
+            "chars_sent": 4933,
+            "checked_at": "2026-11-30T22:01:18+00:00",
+            "model_called": true,
+            "posts_on_page": 11,
+            "stopped_early": true,
+            "posts_to_model": 3,
+            "posts_extracted": 3,
+            "posts_skipped_seen": 6,
+            "fallback_whole_page": false
+          }
+        ],
+        "new_items": 2,
+        "accounts_ok": 3,
+        "relevant_items": 1,
+        "accounts_failed": 0,
+        "accounts_source": "supabase",
+        "posts_extracted": 6,
+        "accounts_selected": 3
+      },
+      "langsmith_trace_url": "https://smith.langchain.com/public/example/r"
+    },
+    {
+      "id": 13,
+      "digest_date": "2000-01-01",
+      "headline": "tekst 6",
+      "counts": {
+        "pending": 3,
+        "selected": 0,
+        "rejected": 0
+      },
+      "stats": {
+        "test": true
+      },
+      "langsmith_trace_url": null
+    }
+  ],
+  "next_cursor": null
+}
