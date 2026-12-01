@@ -74,10 +74,10 @@ describe('reviewItems', () => {
     expect(client.reviewItems).not.toHaveBeenCalled();
   });
 
-  it('counts a 404 on a single item as missing and refreshes', async () => {
+  it('fails on a 404 for a single item (a wrong id), without refreshing', async () => {
     vi.mocked(client.reviewItem).mockResolvedValue(err('not_found') as never);
-    expect(await reviewItems([7], 'rejected')).toEqual({ ok: true, updated: 0, missing: 1 });
-    expect(refresh).toHaveBeenCalledOnce();
+    expect(await reviewItems([7], 'rejected')).toEqual({ ok: false, kind: 'not_found', message: 'Nie ma takiej publikacji.' });
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('drops the cached counts after a verdict, so the badge is fresh', async () => {
@@ -172,9 +172,14 @@ describe('updateAccount', () => {
 });
 
 describe('createAccount', () => {
-  it('returns the new id', async () => {
+  it('returns the account as stored: id, normalized URL and platform', async () => {
     vi.mocked(client.createAccount).mockResolvedValue(ok({ ...accountFixture, id: 55 }) as never);
-    expect(await createAccount({ url: ' facebook.com/nowe ', name: 'Nowe' })).toEqual({ ok: true, accountId: 55 });
+    expect(await createAccount({ url: ' facebook.com/nowe ', name: 'Nowe' })).toEqual({
+      ok: true,
+      accountId: 55,
+      url: accountFixture.url,
+      platform: 'facebook',
+    });
     expect(client.createAccount).toHaveBeenCalledWith({ url: 'facebook.com/nowe', name: 'Nowe' }, 'ed@example.com');
   });
 
@@ -186,6 +191,30 @@ describe('createAccount', () => {
       message: 'To konto już jest na liście.',
       existing: { id: accountFixture.id, url: accountFixture.url, name: accountFixture.name, status: accountFixture.status },
     });
+  });
+
+  it('sends no platform unless one was chosen, so the API picks it from the URL', async () => {
+    vi.mocked(client.createAccount).mockResolvedValue(
+      ok({ ...accountFixture, id: 56, platform: 'web', url: 'https://afterbabel.com/' }) as never,
+    );
+    expect(await createAccount({ url: 'https://www.afterbabel.com/' })).toMatchObject({ ok: true, url: 'https://afterbabel.com/', platform: 'web' });
+    expect(client.createAccount).toHaveBeenCalledWith({ url: 'https://www.afterbabel.com/' }, 'ed@example.com');
+    await createAccount({ url: 'https://example.org/', platform: 'research' });
+    expect(client.createAccount).toHaveBeenLastCalledWith({ url: 'https://example.org/', platform: 'research' }, 'ed@example.com');
+  });
+
+  it("shows the API's reason on a 422, and a generic message when there is none", async () => {
+    vi.mocked(client.createAccount).mockResolvedValueOnce(
+      err('invalid', { status: 422, detail: 'not a web account URL: https://www.onet.pl' }) as never,
+    );
+    expect(await createAccount({ url: 'https://www.onet.pl' })).toEqual({
+      ok: false,
+      kind: 'invalid',
+      message: 'Harcerz API odrzuciło ten adres: not a web account URL: https://www.onet.pl',
+    });
+    vi.mocked(client.createAccount).mockResolvedValueOnce(err('invalid', { status: 422 }) as never);
+    expect(await createAccount({ url: 'x' })).toMatchObject({ message: 'Nieprawidłowe dane.' });
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('shows the validation message for a bad URL', async () => {

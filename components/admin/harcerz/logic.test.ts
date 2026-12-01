@@ -44,8 +44,20 @@ describe('statusActions', () => {
 
 describe('newAccountInput', () => {
   it('trims and leaves out empty optional fields', () => {
-    expect(newAccountInput({ url: '  facebook.com/x ', name: ' ', note: '' })).toEqual({ url: 'facebook.com/x' });
-    expect(newAccountInput({ url: 'facebook.com/x', name: ' X ', note: ' n ' })).toEqual({ url: 'facebook.com/x', name: 'X', note: 'n' });
+    expect(newAccountInput({ url: '  facebook.com/x ', name: ' ', note: '', platform: '' })).toEqual({ url: 'facebook.com/x' });
+    expect(newAccountInput({ url: 'facebook.com/x', name: ' X ', note: ' n ', platform: '' })).toEqual({
+      url: 'facebook.com/x',
+      name: 'X',
+      note: 'n',
+    });
+  });
+
+  it('sends the platform only when one is chosen ("automatycznie" leaves it to the API)', () => {
+    expect(newAccountInput({ url: 'https://www.afterbabel.com/', name: '', note: '', platform: '' })).not.toHaveProperty('platform');
+    expect(newAccountInput({ url: 'https://example.org/', name: '', note: '', platform: 'research' })).toEqual({
+      url: 'https://example.org/',
+      platform: 'research',
+    });
   });
 });
 

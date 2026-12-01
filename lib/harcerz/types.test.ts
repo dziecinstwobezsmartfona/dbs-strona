@@ -87,6 +87,14 @@ describe('request bodies', () => {
     expect(newAccountSchema.safeParse({ url: 'facebook.com/x', platform: 'instagram' }).success).toBe(false);
   });
 
+  it('new account takes an optional platform: left out, the API picks it from the URL', () => {
+    expect(newAccountSchema.parse({ url: 'https://www.afterbabel.com/' })).toEqual({ url: 'https://www.afterbabel.com/' });
+    expect(newAccountSchema.parse({ url: 'https://example.org/', platform: null }).platform).toBeNull();
+    for (const platform of ['facebook', 'web', 'research']) {
+      expect(newAccountSchema.safeParse({ url: 'https://example.org/', platform }).success).toBe(true);
+    }
+  });
+
   it('account edit allows only manual statuses and an empty string to clear', () => {
     expect(accountEditSchema.parse({ status: 'removed', note: '' })).toEqual({ status: 'removed', note: '' });
     expect(accountEditSchema.safeParse({ status: 'candidate' }).success).toBe(false);

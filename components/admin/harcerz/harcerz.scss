@@ -423,6 +423,24 @@ a.harcerz-card {
     font-size: 0.875rem;
   }
 
+  &__site {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--base) * 0.3);
+    padding: calc(var(--base) * 0.5);
+    border-radius: var(--style-radius-s);
+    background: var(--theme-elevation-50);
+
+    p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__excerpt {
+    white-space: pre-line;
+  }
+
   &__examples {
     margin: 0;
     padding-left: calc(var(--base) * 1);
@@ -613,6 +631,7 @@ a.harcerz-card {
   }
 
   input,
+  select,
   textarea {
     padding: calc(var(--base) * 0.35) calc(var(--base) * 0.5);
     border: 1px solid var(--theme-elevation-200);
@@ -624,6 +643,17 @@ a.harcerz-card {
 
   textarea {
     resize: vertical;
+  }
+
+  &__help {
+    margin: calc(var(--base) * -0.3) 0 0;
+    padding-left: calc(var(--base) * 1.2);
+    color: var(--theme-elevation-600);
+    font-size: 0.8125rem;
+
+    code {
+      overflow-wrap: anywhere;
+    }
   }
 
   &__error {

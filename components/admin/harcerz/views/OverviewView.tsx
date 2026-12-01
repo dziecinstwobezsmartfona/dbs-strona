@@ -33,7 +33,7 @@ export async function OverviewView(props: AdminViewServerProps) {
             >
               <span className="harcerz-card__number">{summary.data.pending_items}</span>
               <span className="harcerz-card__meta">
-                Posty czekające na decyzję
+                Publikacje czekające na decyzję
                 <br />
                 {summary.data.review_window_days === 1 ? 'z ostatniego dnia' : `z ostatnich ${summary.data.review_window_days} dni`}{' '}
                 (od {formatDay(summary.data.pending_since)})
@@ -83,7 +83,7 @@ export async function OverviewView(props: AdminViewServerProps) {
                   <tr>
                     <th>Data</th>
                     <th>Nagłówek</th>
-                    <th>Posty</th>
+                    <th>Publikacje</th>
                     <th className="num">Konta OK / błędy</th>
                     <th>Ślad</th>
                   </tr>
