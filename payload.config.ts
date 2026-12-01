@@ -85,7 +85,23 @@ export default buildConfig({
         },
       },
       afterNavLinks: ['/components/admin/harcerz/HarcerzNav#HarcerzNav'],
-    }
+    },
+    // Payload always adds the Collections widget, but sets the default layout only when none is given, so
+    // Collections is listed here too. Users who saved their own layout add Harcerz with "add widget".
+    dashboard: {
+      widgets: [
+        {
+          slug: 'harcerz',
+          label: 'Harcerz',
+          Component: '/components/admin/harcerz/HarcerzWidget#HarcerzWidget',
+          minWidth: 'medium',
+        },
+      ],
+      defaultLayout: [
+        { widgetSlug: 'collections', width: 'full' },
+        { widgetSlug: 'harcerz', width: 'full' },
+      ],
+    },
   },
   collections: [Users, Media, Articles, Schools, Activities, SearchIndex],
   globals: [SiteSettings],

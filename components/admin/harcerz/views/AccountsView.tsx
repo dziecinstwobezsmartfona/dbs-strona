@@ -11,7 +11,7 @@ import {
   proposalKindLabel,
   reasonLabel,
 } from '@/lib/harcerz/labels';
-import { accountFilters } from '@/lib/harcerz/params';
+import { accountFilters, first } from '@/lib/harcerz/params';
 import { ACCOUNT_SOURCES, ACCOUNT_STATUSES } from '@/lib/harcerz/types';
 import { AddAccountForm } from '../accounts/AddAccountForm';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
@@ -30,7 +30,7 @@ export async function AccountsView(props: AdminViewServerProps) {
     <HarcerzPage view={props} ctx={ctx} title="Konta" crumbs={[{ label: 'Konta' }]} tab="accounts">
       {ctx.canAct && (
         <Section>
-          <AddAccountForm accountsPath={paths.accounts} />
+          <AddAccountForm accountsPath={paths.accounts} initialOpen={first(searchParams, 'add') === '1'} />
         </Section>
       )}
       <FilterChips

@@ -1,14 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import accountFixture from './__fixtures__/account.json';
 import proposalPage from './__fixtures__/proposal-page.json';
+import summaryFixture from './__fixtures__/summary.json';
 
 const auth = vi.fn();
 const refresh = vi.fn();
+const getSummaryCached = vi.fn();
+const invalidateSummary = vi.fn();
 
 vi.mock('@payload-config', () => ({ default: {} }));
 vi.mock('payload', () => ({ getPayload: vi.fn(async () => ({ auth })) }));
 vi.mock('next/headers', () => ({ headers: vi.fn(async () => new Headers()) }));
 vi.mock('next/cache', () => ({ refresh: () => refresh() }));
+vi.mock('./summaryCache', () => ({ getSummaryCached: () => getSummaryCached(), invalidateSummary: () => invalidateSummary() }));
 vi.mock('./client', () => ({
   reviewItem: vi.fn(),
   reviewItems: vi.fn(),
@@ -18,7 +22,7 @@ vi.mock('./client', () => ({
 }));
 
 const client = await import('./client');
-const { createAccount, decideProposal, reviewItems, updateAccount } = await import('./actions');
+const { createAccount, decideProposal, getHarcerzCounts, reviewItems, updateAccount } = await import('./actions');
 
 const as = (roles: string[] | null) =>
   auth.mockResolvedValue({ user: roles ? { id: 'u1', email: 'ed@example.com', roles } : null, permissions: {} });
@@ -74,6 +78,12 @@ describe('reviewItems', () => {
     vi.mocked(client.reviewItem).mockResolvedValue(err('not_found') as never);
     expect(await reviewItems([7], 'rejected')).toEqual({ ok: true, updated: 0, missing: 1 });
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('drops the cached counts after a verdict, so the badge is fresh', async () => {
+    vi.mocked(client.reviewItem).mockResolvedValue(ok({}) as never);
+    await reviewItems([7], 'selected');
+    expect(invalidateSummary).toHaveBeenCalledOnce();
   });
 
   it('removes duplicate ids, so one id twice is still a single PATCH', async () => {
@@ -180,5 +190,24 @@ describe('createAccount', () => {
 
   it('shows the validation message for a bad URL', async () => {
     expect(await createAccount({ url: '  ' })).toEqual({ ok: false, kind: 'invalid_input', message: 'Podaj adres konta' });
+  });
+});
+
+describe('getHarcerzCounts', () => {
+  it('is null for anonymous visitors, without asking the API', async () => {
+    as(null);
+    expect(await getHarcerzCounts()).toBeNull();
+    expect(getSummaryCached).not.toHaveBeenCalled();
+  });
+
+  it('gives any logged-in user the counts', async () => {
+    as(['viewer']);
+    getSummaryCached.mockResolvedValue({ ok: true, data: { ...summaryFixture, pending_items: 4, pending_proposals: { add: 1, remove: 2 } } });
+    expect(await getHarcerzCounts()).toEqual({ pendingItems: 4, pendingProposals: 3 });
+  });
+
+  it('is null when the API can\'t say', async () => {
+    getSummaryCached.mockResolvedValue({ ok: false, kind: 'unavailable' });
+    expect(await getHarcerzCounts()).toBeNull();
   });
 });
