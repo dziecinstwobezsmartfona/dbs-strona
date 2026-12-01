@@ -3,7 +3,8 @@ import { Banner, Pill } from '@payloadcms/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { HarcerzError } from '@/lib/harcerz/client';
-import type { PillTone } from '@/lib/harcerz/labels';
+import { displayUrl } from '@/lib/harcerz/format';
+import { platformLabel, type PillTone } from '@/lib/harcerz/labels';
 import { PROBLEM_MESSAGES } from '@/lib/harcerz/messages';
 import { hrefWith, type SearchParams } from '@/lib/harcerz/params';
 import type { ReviewCounts } from '@/lib/harcerz/types';
@@ -36,14 +37,29 @@ export function CountsPills({ counts }: { counts: ReviewCounts }) {
   );
 }
 
-/** A link that leaves the admin (a post, an account, a trace). */
-export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+/** A link that leaves the admin (a post, an account, a trace). `title` is shown as a tooltip. */
+export function ExternalLink({ href, title, children }: { href: string; title?: string; children: ReactNode }) {
   return (
-    <a className="harcerz-external" href={href} target="_blank" rel="noopener noreferrer">
+    <a className="harcerz-external" href={href} title={title} target="_blank" rel="noopener noreferrer">
       {children}
       <span aria-hidden="true"> ↗</span>
     </a>
   );
+}
+
+/** An account URL, readable: decoded and cut to `max` characters, the whole text in a tooltip when it was cut. */
+export function UrlLink({ url, max }: { url: string; max?: number }) {
+  const { text, full } = displayUrl(url, max);
+  return (
+    <ExternalLink href={url} title={text === full ? undefined : full}>
+      {text}
+    </ExternalLink>
+  );
+}
+
+/** Facebook / Strona / blog / Badania; an unknown platform as its plain name. */
+export function PlatformTag({ platform }: { platform: string }) {
+  return <Tone tone="light-gray">{platformLabel(platform)}</Tone>;
 }
 
 // ---------------------------------------------------------------- layout

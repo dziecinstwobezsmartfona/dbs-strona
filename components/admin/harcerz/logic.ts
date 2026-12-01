@@ -1,5 +1,5 @@
 // Pure rules behind the Step 4 controls (proposal decisions, account status, account forms).
-import type { AccountStatus, ManualAccountStatus } from '@/lib/harcerz/types';
+import type { AccountStatus, ManualAccountStatus, Platform } from '@/lib/harcerz/types';
 
 /** Outcomes that take an account out of the agent's list need a confirmation click. */
 export function isDestructiveOutcome(status: AccountStatus | null): boolean {
@@ -37,13 +37,14 @@ const RESTORABLE: AccountStatus[] = ['removed', 'rejected', 'screened_out'];
 /** Accounts out of the agent's list that a person may bring back (to active). */
 export const canRestore = (status: AccountStatus) => RESTORABLE.includes(status);
 
-type AccountForm = { url: string; name: string; note: string };
+/** '' is "Typ: automatycznie": the API takes the platform from the URL. */
+export type AccountForm = { url: string; name: string; note: string; platform: Platform | '' };
 
-/** The add-account form as createAccount input: trimmed, empty optional fields left out. */
-export function newAccountInput(form: AccountForm): { url: string; name?: string; note?: string } {
+/** The add-account form as createAccount input: trimmed, empty optional fields left out, platform only when chosen. */
+export function newAccountInput(form: AccountForm): { url: string; name?: string; note?: string; platform?: Platform } {
   const name = form.name.trim();
   const note = form.note.trim();
-  return { url: form.url.trim(), ...(name && { name }), ...(note && { note }) };
+  return { url: form.url.trim(), ...(name && { name }), ...(note && { note }), ...(form.platform && { platform: form.platform }) };
 }
 
 type Details = { name: string | null; note: string | null };
