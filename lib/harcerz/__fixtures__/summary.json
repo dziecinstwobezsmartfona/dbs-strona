@@ -1,5 +1,7 @@
 {
   "pending_items": 1,
+  "review_window_days": 28,
+  "pending_since": "2026-11-03",
   "pending_proposals": {
     "add": 0,
     "remove": 0

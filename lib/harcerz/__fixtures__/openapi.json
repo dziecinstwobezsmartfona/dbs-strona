@@ -2337,6 +2337,17 @@
             "title": "Pending Items",
             "description": "Pending items in digests from the review window"
           },
+          "review_window_days": {
+            "type": "integer",
+            "title": "Review Window Days",
+            "description": "Length of the review window (HARCERZ_REVIEW_WINDOW_DAYS)"
+          },
+          "pending_since": {
+            "type": "string",
+            "format": "date",
+            "title": "Pending Since",
+            "description": "First digest date counted in pending_items (GET /v1/items?since=...)"
+          },
           "pending_proposals": {
             "$ref": "#/components/schemas/PendingProposals"
           },
@@ -2354,6 +2365,8 @@
         "type": "object",
         "required": [
           "pending_items",
+          "review_window_days",
+          "pending_since",
           "pending_proposals",
           "latest_digest"
         ],
