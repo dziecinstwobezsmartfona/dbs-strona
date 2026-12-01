@@ -613,6 +613,7 @@ a.harcerz-card {
   }
 
   input,
+  select,
   textarea {
     padding: calc(var(--base) * 0.35) calc(var(--base) * 0.5);
     border: 1px solid var(--theme-elevation-200);
@@ -624,6 +625,17 @@ a.harcerz-card {
 
   textarea {
     resize: vertical;
+  }
+
+  &__help {
+    margin: calc(var(--base) * -0.3) 0 0;
+    padding-left: calc(var(--base) * 1.2);
+    color: var(--theme-elevation-600);
+    font-size: 0.8125rem;
+
+    code {
+      overflow-wrap: anywhere;
+    }
   }
 
   &__error {

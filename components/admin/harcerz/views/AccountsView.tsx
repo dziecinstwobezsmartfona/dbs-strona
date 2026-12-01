@@ -5,6 +5,7 @@ import { formatPercent, formatRelative } from '@/lib/harcerz/format';
 import {
   ACCOUNT_SOURCE_LABELS,
   ACCOUNT_STATUS_LABELS,
+  PLATFORM_LABELS,
   accountSourceLabel,
   accountStatusLabel,
   accountStatusTone,
@@ -12,10 +13,10 @@ import {
   reasonLabel,
 } from '@/lib/harcerz/labels';
 import { accountFilters, first } from '@/lib/harcerz/params';
-import { ACCOUNT_SOURCES, ACCOUNT_STATUSES } from '@/lib/harcerz/types';
+import { ACCOUNT_SOURCES, ACCOUNT_STATUSES, PLATFORMS } from '@/lib/harcerz/types';
 import { AddAccountForm } from '../accounts/AddAccountForm';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
-import { ApiProblem, Empty, ExternalLink, FilterChips, Pager, Section, Tone } from '../ui';
+import { ApiProblem, Empty, FilterChips, Pager, PlatformTag, Section, Tone, UrlLink } from '../ui';
 
 const ACCOUNTS_PER_PAGE = 100;
 
@@ -50,6 +51,13 @@ export async function AccountsView(props: AdminViewServerProps) {
           ...ACCOUNT_SOURCES.map((s) => ({ label: ACCOUNT_SOURCE_LABELS[s], value: s })),
         ]}
       />
+      <FilterChips
+        path={paths.accounts}
+        searchParams={searchParams}
+        param="platform"
+        current={filters.platform}
+        chips={[{ label: 'Każdy typ', value: null }, ...PLATFORMS.map((p) => ({ label: PLATFORM_LABELS[p], value: p }))]}
+      />
 
       <Section>
         {!result.ok ? (
@@ -68,7 +76,7 @@ export async function AccountsView(props: AdminViewServerProps) {
                     <th className="num" title="Udane / wszystkie sprawdzenia w okresie przeglądu">
                       Sprawdzenia
                     </th>
-                    <th className="num">Istotne posty</th>
+                    <th className="num">Istotne publikacje</th>
                     <th className="num">W digestach</th>
                     <th className="num">Wybrane / odrzucone</th>
                     <th>Ostatnio</th>
@@ -85,8 +93,11 @@ export async function AccountsView(props: AdminViewServerProps) {
                             <strong>{account.name || account.url}</strong>
                           </Link>
                           <br />
-                          <span className="harcerz-muted">
-                            <ExternalLink href={account.url}>{account.url.replace(/^https?:\/\/(www\.)?/, '')}</ExternalLink>
+                          <span className="harcerz-pills">
+                            <PlatformTag platform={account.platform} />
+                            <span className="harcerz-muted">
+                              <UrlLink url={account.url} max={50} />
+                            </span>
                           </span>
                         </td>
                         <td>

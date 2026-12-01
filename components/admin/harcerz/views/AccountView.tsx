@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { AdminViewServerProps } from 'payload';
 import { getAccount } from '@/lib/harcerz/client';
-import { formatDateTime, formatPercent } from '@/lib/harcerz/format';
+import { displayUrl, formatDateTime, formatPercent } from '@/lib/harcerz/format';
 import {
+  accountLinkLabel,
   accountSourceLabel,
   accountStatusLabel,
   accountStatusTone,
@@ -20,7 +21,7 @@ import { HarcerzPage, harcerzContext } from '../HarcerzPage';
 import { ItemCard } from '../ItemCard';
 import { Reviewable } from '../review/Reviewable';
 import { DiscoveryDetails, ProposalCard } from '../ProposalCard';
-import { ApiProblem, Empty, ExternalLink, Facts, Section, Tone } from '../ui';
+import { ApiProblem, Empty, ExternalLink, Facts, PlatformTag, Section, Tone } from '../ui';
 
 export async function AccountView(props: AdminViewServerProps) {
   const ctx = harcerzContext(props);
@@ -46,7 +47,8 @@ export async function AccountView(props: AdminViewServerProps) {
 
   const account = result.data;
   const p = account.performance;
-  const name = account.name || account.url;
+  const url = displayUrl(account.url, 80);
+  const name = account.name || url.text;
 
   return (
     <HarcerzPage
@@ -58,12 +60,17 @@ export async function AccountView(props: AdminViewServerProps) {
     >
       <Section>
         <p>
-          <ExternalLink href={account.url}>{account.url}</ExternalLink>
+          <ExternalLink href={account.url} title={url.full}>
+            {accountLinkLabel(account.platform)}
+          </ExternalLink>{' '}
+          <span className="harcerz-muted" title={url.text === url.full ? undefined : url.full}>
+            {url.text}
+          </span>
         </p>
         <span className="harcerz-pills">
           <Tone tone={accountStatusTone(account.status)}>{accountStatusLabel(account.status)}</Tone>
           <Tone tone="light-gray">{accountSourceLabel(account.source)}</Tone>
-          <Tone tone="light-gray">{account.platform}</Tone>
+          <PlatformTag platform={account.platform} />
         </span>
         {account.note && <p>{account.note}</p>}
         <p className="harcerz-muted">
@@ -94,8 +101,8 @@ export async function AccountView(props: AdminViewServerProps) {
             ['Sprawdzenia', `${p.ok_checks} / ${p.checks} udanych`],
             ['Skuteczność', formatPercent(p.ok_rate)],
             ['Błędy z rzędu', p.failed_in_a_row],
-            ['Nowe posty', p.new_posts],
-            ['Istotne posty', p.relevant_posts],
+            ['Nowe publikacje', p.new_posts],
+            ['Istotne publikacje', p.relevant_posts],
             ['W digestach', p.digest_items],
             ['Wybrane / odrzucone', `${p.selected} / ${p.rejected}`],
             ['Ostatnie sprawdzenie', formatDateTime(p.last_checked_at)],
@@ -119,7 +126,7 @@ export async function AccountView(props: AdminViewServerProps) {
                 <tr>
                   <th>Kiedy</th>
                   <th>Wynik</th>
-                  <th className="num">Nowe posty</th>
+                  <th className="num">Nowe publikacje</th>
                   <th className="num">Istotne</th>
                   <th className="num">W digeście</th>
                 </tr>
@@ -143,15 +150,15 @@ export async function AccountView(props: AdminViewServerProps) {
       </Section>
 
       <Section
-        title="Ostatnie posty w digestach"
+        title="Ostatnie publikacje w digestach"
         actions={
           <Link href={hrefWith(paths.items, {}, { account_id: account.id, review_status: 'all' })} prefetch={false}>
-            Wszystkie posty konta →
+            Wszystkie publikacje konta →
           </Link>
         }
       >
         {account.items.length === 0 ? (
-          <Empty>To konto nie ma jeszcze postów w digestach.</Empty>
+          <Empty>To konto nie ma jeszcze publikacji w digestach.</Empty>
         ) : (
           <Reviewable canAct={ctx.canAct}>
             <div className="harcerz-items">
