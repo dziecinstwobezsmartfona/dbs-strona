@@ -822,7 +822,7 @@
             "description": "Read-only token"
           },
           "404": {
-            "description": "No such item (its digest may have been replaced: reload it)"
+            "description": "No such item"
           },
           "422": {
             "description": "Validation Error",
@@ -1413,7 +1413,7 @@
           "missing"
         ],
         "title": "BulkReviewResult",
-        "description": "Items that no longer exist (a digest replaced the same day re-creates its pending items) are in `missing`."
+        "description": "Items that don't exist (e.g. a wrong id) are in `missing`."
       },
       "Conflict": {
         "properties": {
@@ -1881,17 +1881,28 @@
       "NewAccount": {
         "properties": {
           "platform": {
-            "type": "string",
-            "const": "facebook",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "facebook",
+                  "research",
+                  "web"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Platform",
-            "default": "facebook"
+            "description": "Leave out to take it from the URL: facebook.com -> facebook, any other website -> web"
           },
           "url": {
             "type": "string",
             "maxLength": 500,
             "minLength": 1,
             "title": "Url",
-            "description": "Normalized before saving (e.g. facebook.com/<name>)"
+            "description": "Stored as the account's own URL (facebook.com/<name>/posts/1 -> facebook.com/<name>)"
           },
           "name": {
             "anyOf": [

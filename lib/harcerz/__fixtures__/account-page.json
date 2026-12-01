@@ -77,6 +77,32 @@
       },
       "at_risk_reason": null,
       "pending_proposal": null
+    },
+    {
+      "id": 36,
+      "platform": "research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=%28%22screen+time%22%5BTitle%2FAbstract%5D%29+AND+%28child*%5BTitle%2FAbstract%5D%29&sort=date",
+      "name": "tekst 44",
+      "note": null,
+      "status": "active",
+      "source": "manual",
+      "discovery": null,
+      "added_at": "2026-11-30T14:37:45.025187Z",
+      "status_changed_at": "2026-11-30T14:37:45.025187Z",
+      "performance": {
+        "checks": 1,
+        "ok_checks": 1,
+        "ok_rate": 1,
+        "failed_in_a_row": 0,
+        "new_posts": 4,
+        "relevant_posts": 1,
+        "digest_items": 1,
+        "selected": 0,
+        "rejected": 0,
+        "last_checked_at": "2026-11-30T22:00:57Z"
+      },
+      "at_risk_reason": null,
+      "pending_proposal": null
     }
   ],
   "next_cursor": "tekst 43"

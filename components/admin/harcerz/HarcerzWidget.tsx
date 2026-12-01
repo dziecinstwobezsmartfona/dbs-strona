@@ -29,10 +29,10 @@ function Cards({ paths, canAct, counts }: { paths: HarcerzPaths; canAct: boolean
       <li>
         <Card
           id="card-harcerz-pending"
-          title="Posty do przejrzenia"
+          title="Publikacje do przejrzenia"
           titleAs="h3"
           href={pendingHref}
-          buttonAriaLabel="Pokaż posty do przejrzenia"
+          buttonAriaLabel="Pokaż publikacje do przejrzenia"
           actions={<Count value={counts?.pendingItems} />}
         />
       </li>
@@ -42,7 +42,7 @@ function Cards({ paths, canAct, counts }: { paths: HarcerzPaths; canAct: boolean
           title="Do przetworzenia"
           titleAs="h3"
           href={paths.items}
-          buttonAriaLabel="Pokaż wybrane posty do przetworzenia"
+          buttonAriaLabel="Pokaż wybrane publikacje do przetworzenia"
         />
       </li>
       <li>

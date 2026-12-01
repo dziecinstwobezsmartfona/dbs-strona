@@ -1,12 +1,16 @@
 'use client';
-// "Dodaj konto" on the Konta screen. If the account already exists, offers to open it, or to restore it when it
-// is out of the agent's list. Stays on the list afterwards (refresh() shows the new row).
+// "Dodaj konto" on the Konta screen: a Facebook page, a website or a research search. The type is optional (the API
+// takes it from the URL). After adding, shows the account as stored, since the API normalizes the URL. If the
+// account already exists, offers to open it, or to restore it when it is out of the agent's list. Stays on the list
+// afterwards (refresh() shows the new row).
 import { toast } from '@payloadcms/ui';
 import Link from 'next/link';
 import { useState } from 'react';
-import { createAccount, updateAccount, type ExistingAccount } from '@/lib/harcerz/actions';
-import { accountStatusLabel } from '@/lib/harcerz/labels';
-import { canRestore, newAccountInput } from '../logic';
+import { createAccount, updateAccount, type CreatedAccount, type ExistingAccount } from '@/lib/harcerz/actions';
+import { displayUrl } from '@/lib/harcerz/format';
+import { PLATFORM_LABELS, accountStatusLabel, platformLabel } from '@/lib/harcerz/labels';
+import type { Platform } from '@/lib/harcerz/types';
+import { canRestore, newAccountInput, type AccountForm } from '../logic';
 import { useAction } from '../useAction';
 
 type Props = {
@@ -16,7 +20,8 @@ type Props = {
   initialOpen?: boolean;
 };
 
-const EMPTY = { url: '', name: '', note: '' };
+const EMPTY: AccountForm = { url: '', name: '', note: '', platform: '' };
+const PLATFORM_CHOICES = Object.entries(PLATFORM_LABELS) as [Platform, string][];
 
 export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
   const { run, isPending } = useAction();
@@ -24,11 +29,13 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [existing, setExisting] = useState<ExistingAccount | null>(null);
+  const [created, setCreated] = useState<CreatedAccount | null>(null);
 
   const reset = () => {
     setForm(EMPTY);
     setError(null);
     setExisting(null);
+    setCreated(null);
   };
 
   if (!open) {
@@ -42,10 +49,12 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
   const submit = () => {
     setError(null);
     setExisting(null);
+    setCreated(null);
     run(() => createAccount(newAccountInput(form)), {
-      onSuccess: () => {
+      onSuccess: (result) => {
         toast.success('Dodano konto.');
         reset();
+        setCreated({ accountId: result.accountId, url: result.url, platform: result.platform });
       },
       onFailure: (result) => {
         if ('existing' in result) setExisting(result.existing);
@@ -76,7 +85,10 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
       }}
     >
       <p className="harcerz-card__title">Dodaj konto</p>
-      <p className="harcerz-card__meta">Na razie tylko Facebook. Nowe konto jest od razu aktywne: agent przeczyta je przy następnym uruchomieniu.</p>
+      <p className="harcerz-card__meta">
+        Strona na Facebooku, strona internetowa lub blog albo wyszukiwanie publikacji naukowych. Nowe konto jest od razu
+        aktywne: agent przeczyta je przy następnym uruchomieniu.
+      </p>
       <label>
         Adres
         <input
@@ -84,10 +96,32 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
           value={form.url}
           maxLength={500}
           required
-          placeholder="facebook.com/nazwa-strony"
+          placeholder="https://…"
+          aria-describedby="harcerz-add-account-help"
           onChange={(e) => setForm({ ...form, url: e.target.value })}
           autoFocus
         />
+      </label>
+      <ul className="harcerz-form__help" id="harcerz-add-account-help">
+        <li>
+          Facebook: adres strony, np. <code>https://www.facebook.com/NazwaStrony</code>
+        </li>
+        <li>
+          Strona lub blog: dowolna podstrona, zapisany zostanie adres całej strony (<code>https://example.org/blog/wpis</code> →{' '}
+          <code>https://example.org/</code>)
+        </li>
+        <li>Badania: wyszukaj na pubmed.ncbi.nlm.nih.gov lub openalex.org i wklej adres z przeglądarki</li>
+      </ul>
+      <label>
+        Typ
+        <select value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value as AccountForm['platform'] })}>
+          <option value="">automatycznie (z adresu)</option>
+          {PLATFORM_CHOICES.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </label>
       <label>
         Nazwa <span className="harcerz-muted">(opcjonalnie)</span>
@@ -103,10 +137,20 @@ export function AddAccountForm({ accountsPath, initialOpen = false }: Props) {
           {error}
         </p>
       )}
+      {created && (
+        <div className="harcerz-confirm" role="status">
+          <span>
+            Dodano: <strong>{platformLabel(created.platform)}</strong> · <span title={created.url}>{displayUrl(created.url, 60).text}</span>
+          </span>
+          <Link href={`${accountsPath}/${created.accountId}`} prefetch={false}>
+            Otwórz
+          </Link>
+        </div>
+      )}
       {existing && (
         <div className="harcerz-confirm" role="status">
           <span>
-            To konto już jest na liście: <strong>{existing.name || existing.url}</strong> ({accountStatusLabel(existing.status)}).
+            To konto już jest na liście: <strong>{existing.name || displayUrl(existing.url, 60).text}</strong> ({accountStatusLabel(existing.status)}).
           </span>
           <Link href={`${accountsPath}/${existing.id}`} prefetch={false}>
             Otwórz

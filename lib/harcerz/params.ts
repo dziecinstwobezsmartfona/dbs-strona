@@ -2,7 +2,7 @@
 // a hand-edited URL must not break the page. Path parameters come as raw segments (Payload doesn't extract them).
 import { z } from 'zod';
 import type { AccountFilters, ItemFilters, ProposalFilters } from './client';
-import { accountSource, accountStatus, proposalKind, reviewStatus, type ReviewStatus } from './types';
+import { accountSource, accountStatus, platform, proposalKind, reviewStatus, type ReviewStatus } from './types';
 
 export type SearchParams = Record<string, string | string[] | undefined> | undefined;
 
@@ -65,6 +65,7 @@ export function accountFilters(searchParams: SearchParams): AccountFilters {
   return compact({
     status: parse(accountStatus, first(searchParams, 'status')),
     source: parse(accountSource, first(searchParams, 'source')),
+    platform: parse(platform, first(searchParams, 'platform')),
     cursor: first(searchParams, 'cursor'),
   });
 }

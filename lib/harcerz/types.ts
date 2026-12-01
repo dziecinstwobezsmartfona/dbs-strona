@@ -16,6 +16,8 @@ export const PROPOSAL_KINDS = ['add', 'remove'] as const;
 export const PROPOSAL_STATUSES = ['pending', 'accepted', 'dismissed'] as const;
 /** Known proposal reasons. `reason` itself is a plain string so a new reason doesn't break parsing. */
 export const PROPOSAL_REASONS = ['discovered', 'failing', 'inactive', 'no_relevant_posts', 'not_selected'] as const;
+/** Platforms the API knows today. Read schemas keep `platform` a plain string, so a new platform doesn't break parsing. */
+export const PLATFORMS = ['facebook', 'web', 'research'] as const;
 
 export const reviewStatus = z.enum(REVIEW_STATUSES);
 export const accountStatus = z.enum(ACCOUNT_STATUSES);
@@ -24,6 +26,7 @@ export const accountSource = z.enum(ACCOUNT_SOURCES);
 export const checkStatus = z.enum(CHECK_STATUSES);
 export const proposalKind = z.enum(PROPOSAL_KINDS);
 export const proposalStatus = z.enum(PROPOSAL_STATUSES);
+export const platform = z.enum(PLATFORMS);
 
 export type ReviewStatus = z.infer<typeof reviewStatus>;
 export type AccountStatus = z.infer<typeof accountStatus>;
@@ -31,6 +34,7 @@ export type ManualAccountStatus = z.infer<typeof manualAccountStatus>;
 export type AccountSource = z.infer<typeof accountSource>;
 export type ProposalKind = z.infer<typeof proposalKind>;
 export type ProposalStatus = z.infer<typeof proposalStatus>;
+export type Platform = z.infer<typeof platform>;
 
 // ---------------------------------------------------------------- building blocks
 
@@ -124,7 +128,7 @@ export const digestSchema = z.object({
 export const digestPageSchema = page(digestSummarySchema);
 export const itemPageSchema = page(itemSchema);
 
-/** Items that no longer exist (a digest replaced the same day re-creates its pending items) are in `missing`. */
+/** Ids that don't exist (e.g. a wrong id) are in `missing`. */
 export const bulkReviewResultSchema = z.object({
   updated: z.array(z.number().int()),
   missing: z.array(z.number().int()),
@@ -236,8 +240,9 @@ export const bulkReviewSchema = z.object({
 
 export const decisionSchema = z.object({ accept: z.boolean() });
 
+/** Without `platform` the API takes it from the URL (facebook.com -> facebook, PubMed / OpenAlex -> research, other sites -> web). */
 export const newAccountSchema = z.object({
-  platform: z.literal('facebook').optional(),
+  platform: platform.nullish(),
   url: z.string().trim().min(1, 'Podaj adres konta').max(500, 'Adres: maksymalnie 500 znaków'),
   name: z.string().trim().max(200, 'Nazwa: maksymalnie 200 znaków').nullish(),
   note: z.string().trim().max(2000, 'Notatka: maksymalnie 2000 znaków').nullish(),

@@ -1,5 +1,5 @@
 // Polish labels and pill styles for the harcerz-api enums. Unknown values (the API only grows) fall back to the raw value.
-import type { AccountSource, AccountStatus, ProposalKind, ProposalStatus, ReviewStatus } from './types';
+import type { AccountSource, AccountStatus, Platform, ProposalKind, ProposalStatus, ReviewStatus } from './types';
 
 /** Mirrors PillStyle from @payloadcms/ui, kept here so this module stays free of UI imports. */
 export type PillTone = 'success' | 'warning' | 'error' | 'light' | 'light-gray' | 'dark';
@@ -58,6 +58,40 @@ export const CHECK_STATUS_LABELS: Record<string, string> = {
   error: 'Błąd',
 };
 
+export const PLATFORM_LABELS: Record<Platform, string> = {
+  facebook: 'Facebook',
+  web: 'Strona / blog',
+  research: 'Badania',
+};
+
+/** The kind of a website, from a discovery check (`check.site.kind`). Only the first six reach proposals. */
+export const SITE_KIND_LABELS: Record<string, string> = {
+  blog: 'Blog',
+  newsletter: 'Newsletter',
+  organisation: 'Organizacja',
+  research: 'Ośrodek badawczy',
+  public_institution: 'Instytucja publiczna',
+  specialised_media: 'Media branżowe',
+  general_news: 'Portal ogólnoinformacyjny',
+  aggregator: 'Agregator',
+  shop: 'Sklep',
+  other: 'Inne',
+};
+
+/** The link to a digest item, by platform. */
+const ITEM_LINK_LABELS: Record<string, string> = {
+  facebook: 'Otwórz post',
+  web: 'Otwórz artykuł',
+  research: 'Otwórz publikację',
+};
+
+/** The link to an account itself (its page, site or saved search), by platform. */
+const ACCOUNT_LINK_LABELS: Record<string, string> = {
+  facebook: 'Otwórz stronę na Facebooku',
+  web: 'Otwórz stronę',
+  research: 'Otwórz wyszukiwanie',
+};
+
 const pick = (labels: Record<string, string>, value: string | null | undefined): string =>
   value == null ? '—' : (Object.hasOwn(labels, value) ? labels[value] : value);
 
@@ -68,6 +102,11 @@ export const proposalKindLabel = (value: string) => pick(PROPOSAL_KIND_LABELS, v
 export const proposalStatusLabel = (value: string) => pick(PROPOSAL_STATUS_LABELS, value);
 export const reasonLabel = (value: string | null | undefined) => pick(REASON_LABELS, value);
 export const checkStatusLabel = (value: string) => pick(CHECK_STATUS_LABELS, value);
+export const platformLabel = (value: string) => pick(PLATFORM_LABELS, value);
+export const siteKindLabel = (value: string | null | undefined) => pick(SITE_KIND_LABELS, value);
+export const itemLinkLabel = (platform: string) => (Object.hasOwn(ITEM_LINK_LABELS, platform) ? ITEM_LINK_LABELS[platform] : 'Otwórz');
+export const accountLinkLabel = (platform: string) =>
+  Object.hasOwn(ACCOUNT_LINK_LABELS, platform) ? ACCOUNT_LINK_LABELS[platform] : 'Otwórz';
 
 /** "→ Aktywne" for a proposal outcome; null means the account status doesn't change. */
 export const outcomeLabel = (status: AccountStatus | null) => (status ? `→ ${accountStatusLabel(status)}` : 'bez zmian');

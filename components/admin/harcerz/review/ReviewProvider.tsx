@@ -5,7 +5,7 @@
 import { toast } from '@payloadcms/ui';
 import { createContext, useCallback, useContext, useMemo, useOptimistic, type ReactNode } from 'react';
 import { reviewItems } from '@/lib/harcerz/actions';
-import { POSTS, plural } from '@/lib/harcerz/format';
+import { PUBLICATIONS, plural } from '@/lib/harcerz/format';
 import { ACTION_MESSAGES } from '@/lib/harcerz/messages';
 import type { ReviewStatus } from '@/lib/harcerz/types';
 import { useAction } from '../useAction';
@@ -36,8 +36,8 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
       run(() => reviewItems(ids, status), {
         before: () => addOptimistic({ ids, status }),
         onSuccess: (result) => {
-          if (result.missing > 0) toast.warning(ACTION_MESSAGES.staleItems);
-          else if (ids.length > 1) toast.success(`${BULK_DONE[status]} ${plural(result.updated, POSTS)}.`);
+          if (result.missing > 0) toast.warning(ACTION_MESSAGES.itemsMissing);
+          else if (ids.length > 1) toast.success(`${BULK_DONE[status]} ${plural(result.updated, PUBLICATIONS)}.`);
         },
       });
     },
