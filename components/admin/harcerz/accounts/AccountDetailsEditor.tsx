@@ -1,5 +1,5 @@
 'use client';
-// Edit an account's name and note on the Konto screen. Only changed fields are sent; an emptied field clears it.
+// Edit an account's name and note on the Źródło screen. Only changed fields are sent; an emptied field clears it.
 import { toast } from '@payloadcms/ui';
 import { useState } from 'react';
 import { updateAccount } from '@/lib/harcerz/actions';

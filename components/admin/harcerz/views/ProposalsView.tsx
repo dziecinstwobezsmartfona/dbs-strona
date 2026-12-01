@@ -25,7 +25,7 @@ export async function ProposalsView(props: AdminViewServerProps) {
   ];
 
   return (
-    <HarcerzPage view={props} ctx={ctx} title="Propozycje kont" crumbs={[{ label: 'Propozycje kont' }]} tab="proposals">
+    <HarcerzPage view={props} ctx={ctx} title="Propozycje źródeł" crumbs={[{ label: 'Propozycje źródeł' }]} tab="proposals">
       <nav className="harcerz-chips" aria-label="Rodzaj propozycji">
         {tabs.map((t) => (
           <Link

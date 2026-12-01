@@ -1,5 +1,5 @@
 'use client';
-// Manual status changes on the Konto screen: pause / resume, remove (confirmed), restore.
+// Manual status changes on the Źródło screen: pause / resume, remove (confirmed), restore.
 // While a proposal is pending, its decision sets the status, so the control renders nothing.
 import { toast } from '@payloadcms/ui';
 import { useState } from 'react';
@@ -29,14 +29,14 @@ export function AccountStatusControl({ accountId, status, pendingProposal }: Pro
 
   const apply = (action: StatusAction) =>
     run(() => updateAccount(accountId, { status: action.target }), {
-      onSuccess: (result) => toast.success(`Konto jest teraz: ${accountStatusLabel(result.status)}.`),
+      onSuccess: (result) => toast.success(`Źródło jest teraz: ${accountStatusLabel(result.status)}.`),
     });
 
   if (confirming) {
     return (
       <div className="harcerz-confirm" role="group" aria-label="Potwierdzenie">
         <span>
-          Zmienić status na <strong>{accountStatusLabel(confirming.target)}</strong>? Agent przestanie czytać to konto.
+          Zmienić status na <strong>{accountStatusLabel(confirming.target)}</strong>? Agent przestanie czytać to źródło.
         </span>
         <button
           type="button"

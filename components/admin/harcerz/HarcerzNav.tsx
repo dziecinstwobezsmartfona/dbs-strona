@@ -13,8 +13,8 @@ export function HarcerzNav({ user, payload }: ServerProps) {
       links={[
         { href: paths.overview, label: 'Przegląd', exact: true, count: 'pendingItems' },
         { href: paths.items, label: 'Do przetworzenia' },
-        { href: paths.accounts, label: 'Konta' },
-        { href: paths.proposals, label: 'Propozycje kont', count: 'pendingProposals' },
+        { href: paths.accounts, label: 'Źródła' },
+        { href: paths.proposals, label: 'Propozycje źródeł', count: 'pendingProposals' },
       ]}
       // the digest view belongs to Przegląd
       aliases={{ [`${paths.overview}/digests`]: paths.overview }}

@@ -243,7 +243,7 @@ export const decisionSchema = z.object({ accept: z.boolean() });
 /** Without `platform` the API takes it from the URL (facebook.com -> facebook, PubMed / OpenAlex -> research, other sites -> web). */
 export const newAccountSchema = z.object({
   platform: platform.nullish(),
-  url: z.string().trim().min(1, 'Podaj adres konta').max(500, 'Adres: maksymalnie 500 znaków'),
+  url: z.string().trim().min(1, 'Podaj adres źródła').max(500, 'Adres: maksymalnie 500 znaków'),
   name: z.string().trim().max(200, 'Nazwa: maksymalnie 200 znaków').nullish(),
   note: z.string().trim().max(2000, 'Notatka: maksymalnie 2000 znaków').nullish(),
 });

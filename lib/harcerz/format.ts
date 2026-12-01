@@ -135,6 +135,6 @@ export function pluralWord(count: number, [one, few, many]: [string, string, str
 export type PluralForms = [string, string, string];
 /** Digest items of any platform: posts, articles and papers. */
 export const PUBLICATIONS: PluralForms = ['publikacja', 'publikacje', 'publikacji'];
-export const ACCOUNTS: PluralForms = ['konto', 'konta', 'kont'];
+export const ACCOUNTS: PluralForms = ['źródło', 'źródła', 'źródeł'];
 export const PROPOSALS: PluralForms = ['propozycja', 'propozycje', 'propozycji'];
 export const CHECKS: PluralForms = ['sprawdzenie', 'sprawdzenia', 'sprawdzeń'];

@@ -68,7 +68,7 @@ export async function ItemsView(props: AdminViewServerProps) {
         <nav className="harcerz-chips" aria-label="Aktywne filtry">
           {filters.account_id && (
             <Link className="harcerz-chip harcerz-chip--active" href={hrefWith(paths.items, searchParams, { account_id: null })} prefetch={false}>
-              konto #{filters.account_id} ✕
+              źródło #{filters.account_id} ✕
             </Link>
           )}
           {filters.digest_id && (

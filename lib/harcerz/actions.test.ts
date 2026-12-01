@@ -188,7 +188,7 @@ describe('createAccount', () => {
     expect(await createAccount({ url: accountFixture.url })).toEqual({
       ok: false,
       kind: 'conflict',
-      message: 'To konto już jest na liście.',
+      message: 'To źródło już jest na liście.',
       existing: { id: accountFixture.id, url: accountFixture.url, name: accountFixture.name, status: accountFixture.status },
     });
   });
@@ -218,7 +218,7 @@ describe('createAccount', () => {
   });
 
   it('shows the validation message for a bad URL', async () => {
-    expect(await createAccount({ url: '  ' })).toEqual({ ok: false, kind: 'invalid_input', message: 'Podaj adres konta' });
+    expect(await createAccount({ url: '  ' })).toEqual({ ok: false, kind: 'invalid_input', message: 'Podaj adres źródła' });
   });
 });
 
