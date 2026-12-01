@@ -37,7 +37,7 @@ export function CountsPills({ counts }: { counts: ReviewCounts }) {
   );
 }
 
-/** A link that leaves the admin (a post, an account, a trace). `title` is shown as a tooltip. */
+/** A link that leaves the admin (a publication, an account, a trace). `title` is shown as a tooltip. */
 export function ExternalLink({ href, title, children }: { href: string; title?: string; children: ReactNode }) {
   return (
     <a className="harcerz-external" href={href} title={title} target="_blank" rel="noopener noreferrer">

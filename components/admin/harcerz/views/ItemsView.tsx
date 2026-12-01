@@ -22,7 +22,7 @@ export async function ItemsView(props: AdminViewServerProps) {
   return (
     <HarcerzPage view={props} ctx={ctx} title="Do przetworzenia" crumbs={[{ label: 'Do przetworzenia' }]} tab="items">
       <p className="harcerz-muted">
-        Wybrane posty trafiają do agentów, którzy piszą artykuły i posty. Ta lista pokazuje to samo, co widzą agenci.
+        Wybrane publikacje trafiają do agentów, którzy piszą artykuły i posty. Ta lista pokazuje to samo, co widzą agenci.
       </p>
 
       {/* A plain GET form: filtering works without client-side JavaScript. */}
@@ -83,7 +83,7 @@ export async function ItemsView(props: AdminViewServerProps) {
         {!result.ok ? (
           <ApiProblem error={result} />
         ) : result.data.data.length === 0 ? (
-          <Empty>Brak postów dla tych filtrów.</Empty>
+          <Empty>Brak publikacji dla tych filtrów.</Empty>
         ) : (
           <>
             <Reviewable canAct={ctx.canAct} keyboard>
