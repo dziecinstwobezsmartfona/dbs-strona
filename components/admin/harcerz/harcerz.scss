@@ -423,6 +423,24 @@ a.harcerz-card {
     font-size: 0.875rem;
   }
 
+  &__site {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--base) * 0.3);
+    padding: calc(var(--base) * 0.5);
+    border-radius: var(--style-radius-s);
+    background: var(--theme-elevation-50);
+
+    p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__excerpt {
+    white-space: pre-line;
+  }
+
   &__examples {
     margin: 0;
     padding-left: calc(var(--base) * 1);

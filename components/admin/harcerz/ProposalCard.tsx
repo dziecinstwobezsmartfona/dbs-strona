@@ -1,7 +1,7 @@
 // A proposal to add or remove an account, with its evidence, and Akceptuj / Odrzuć for editors while it's pending.
 import Link from 'next/link';
-import { DISCOVERY_KEYS, REMOVAL_KEYS, discovery, otherKeys, removalEvidence } from '@/lib/harcerz/evidence';
-import { formatDateTime, formatDay, formatPercent } from '@/lib/harcerz/format';
+import { DISCOVERY_KEYS, REMOVAL_KEYS, discovery, otherKeys, removalEvidence, type SiteProfile } from '@/lib/harcerz/evidence';
+import { displayUrl, formatDateTime, formatDay, formatPercent, formatPostedAt } from '@/lib/harcerz/format';
 import {
   accountStatusLabel,
   accountStatusTone,
@@ -11,26 +11,48 @@ import {
   proposalStatusTone,
   reasonLabel,
   relevanceTone,
+  siteKindLabel,
 } from '@/lib/harcerz/labels';
 import type { Proposal } from '@/lib/harcerz/types';
 import type { HarcerzPaths } from './paths';
 import { ProposalDecision } from './proposals/ProposalDecision';
-import { ExternalLink, Facts, JsonDetails, Tone } from './ui';
+import { ExternalLink, Facts, JsonDetails, PlatformTag, Tone, UrlLink } from './ui';
+
+/** A website's profile from the discovery check: what kind of site it is and what it writes about. */
+function SiteDetails({ site }: { site: SiteProfile }) {
+  return (
+    <div className="harcerz-proposal__site">
+      <span className="harcerz-pills">
+        {site.name && <strong>{site.name}</strong>}
+        {site.kind && <Tone tone="light">{siteKindLabel(site.kind)}</Tone>}
+        {site.regular && <Tone tone="success">publikuje regularnie</Tone>}
+      </span>
+      <Facts
+        items={[
+          ['Język', site.language ?? '—'],
+          ['Tematy', site.topics ?? '—'],
+        ]}
+      />
+      {site.reason && <p className="harcerz-muted">{site.reason}</p>}
+    </div>
+  );
+}
 
 export function DiscoveryDetails({ data }: { data: unknown }) {
   const d = discovery(data);
   const rest = otherKeys(data, DISCOVERY_KEYS);
   return (
     <>
+      {d.site && <SiteDetails site={d.site} />}
       <Facts
         items={[
           ['Wynik', d.score ?? '—'],
           ['Wzmianki', d.mentions ?? '—'],
-          ['W wybranych postach', d.selectedMentions ?? '—'],
-          ['Sprawdzone posty', d.posts ?? '—'],
-          ['Istotne posty', d.relevantPosts ?? '—'],
+          ['W wybranych publikacjach', d.selectedMentions ?? '—'],
+          ['Sprawdzone publikacje', d.posts ?? '—'],
+          ['Istotne publikacje', d.relevantPosts ?? '—'],
           ['Najwyższa istotność', d.maxRelevance ?? '—'],
-          ['Ostatni post', formatDateTime(d.latestPost)],
+          ['Ostatnia publikacja', formatPostedAt(d.latestPost)],
           ['Sprawdzono', formatDay(d.checkedOn)],
         ]}
       />
@@ -42,9 +64,9 @@ export function DiscoveryDetails({ data }: { data: unknown }) {
           {d.examples.map((example, i) => (
             <li key={i}>
               {example.relevance != null && <Tone tone={relevanceTone(example.relevance)}>{example.relevance}/10</Tone>}{' '}
-              {example.excerpt ?? '(bez treści)'}
+              <span className="harcerz-proposal__excerpt">{example.excerpt ?? '(bez treści)'}</span>
               {example.reason && <span className="harcerz-muted"> · {example.reason}</span>}{' '}
-              {example.url && <ExternalLink href={example.url}>post</ExternalLink>}
+              {example.url && <ExternalLink href={example.url}>Otwórz</ExternalLink>}
             </li>
           ))}
         </ol>
@@ -63,8 +85,8 @@ function RemovalDetails({ data }: { data: unknown }) {
           ['Sprawdzenia', e.checks != null ? `${e.okChecks ?? '?'} / ${e.checks} udanych` : '—'],
           ['Skuteczność', formatPercent(e.okRate)],
           ['Błędy z rzędu', e.failedInARow ?? '—'],
-          ['Nowe posty', e.newPosts ?? '—'],
-          ['Istotne posty', e.relevantPosts ?? '—'],
+          ['Nowe publikacje', e.newPosts ?? '—'],
+          ['Istotne publikacje', e.relevantPosts ?? '—'],
           ['W digestach', e.digestItems ?? '—'],
           ['Wybrane / odrzucone', e.selected != null ? `${e.selected} / ${e.rejected ?? 0}` : '—'],
           ['Okres', e.windowDays ? `${e.windowDays} dni od ${formatDay(e.since)}` : '—'],
@@ -79,20 +101,24 @@ type Props = { proposal: Proposal; paths: HarcerzPaths; canAct: boolean };
 
 export function ProposalCard({ proposal, paths, canAct }: Props) {
   const { account, outcome } = proposal;
+  // websites carry a profile name from the check; the account's own name wins, the URL is the last resort
+  const siteName = proposal.kind === 'add' ? discovery(proposal.evidence).site?.name : undefined;
+  const title = account.name || siteName || displayUrl(account.url, 80).text;
   return (
     <article className="harcerz-card harcerz-proposal" id={`proposal-${proposal.id}`}>
       <div className="harcerz-proposal__head">
         <div>
           <h3 className="harcerz-card__title">
             <Link href={paths.account(account.id)} prefetch={false}>
-              {account.name || account.url}
+              {title}
             </Link>
           </h3>
           <span className="harcerz-card__meta">
-            <ExternalLink href={account.url}>{account.url}</ExternalLink>
+            <UrlLink url={account.url} max={80} />
           </span>
         </div>
         <span className="harcerz-pills">
+          <PlatformTag platform={account.platform} />
           <Tone tone={proposal.kind === 'add' ? 'success' : 'error'}>{proposalKindLabel(proposal.kind)}</Tone>
           <Tone tone={proposalStatusTone(proposal.status)}>{proposalStatusLabel(proposal.status)}</Tone>
           <Tone tone={accountStatusTone(account.status)}>konto: {accountStatusLabel(account.status)}</Tone>
