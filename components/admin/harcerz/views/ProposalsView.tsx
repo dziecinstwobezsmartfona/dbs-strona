@@ -8,7 +8,7 @@ import { ApiProblem, Empty, Pager, Section } from '../ui';
 
 const PROPOSALS_PER_PAGE = 50;
 
-/** Read-only for now; Step 4 adds Akceptuj / Odrzuć to each pending card. */
+/** Pending proposals (by kind) and the history; editors decide them on the cards. */
 export async function ProposalsView(props: AdminViewServerProps) {
   const ctx = harcerzContext(props);
   const { paths } = ctx;
@@ -49,7 +49,7 @@ export async function ProposalsView(props: AdminViewServerProps) {
           <>
             <div className="harcerz-items">
               {result.data.data.map((proposal) => (
-                <ProposalCard key={proposal.id} proposal={proposal} paths={paths} />
+                <ProposalCard key={proposal.id} proposal={proposal} paths={paths} canAct={ctx.canAct} />
               ))}
             </div>
             <Pager path={paths.proposals} searchParams={searchParams} nextCursor={result.data.next_cursor} />

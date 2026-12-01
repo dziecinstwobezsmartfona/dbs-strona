@@ -13,6 +13,7 @@ import {
 } from '@/lib/harcerz/labels';
 import { accountFilters } from '@/lib/harcerz/params';
 import { ACCOUNT_SOURCES, ACCOUNT_STATUSES } from '@/lib/harcerz/types';
+import { AddAccountForm } from '../accounts/AddAccountForm';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
 import { ApiProblem, Empty, ExternalLink, FilterChips, Pager, Section, Tone } from '../ui';
 
@@ -27,6 +28,11 @@ export async function AccountsView(props: AdminViewServerProps) {
 
   return (
     <HarcerzPage view={props} ctx={ctx} title="Konta" crumbs={[{ label: 'Konta' }]} tab="accounts">
+      {ctx.canAct && (
+        <Section>
+          <AddAccountForm accountsPath={paths.accounts} />
+        </Section>
+      )}
       <FilterChips
         path={paths.accounts}
         searchParams={searchParams}

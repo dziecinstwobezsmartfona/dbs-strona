@@ -1,6 +1,5 @@
-// A proposal to add or remove an account, with its evidence. Read-only; `actions` is where Step 4 puts Akceptuj/Odrzuć.
+// A proposal to add or remove an account, with its evidence, and Akceptuj / Odrzuć for editors while it's pending.
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { DISCOVERY_KEYS, REMOVAL_KEYS, discovery, otherKeys, removalEvidence } from '@/lib/harcerz/evidence';
 import { formatDateTime, formatDay, formatPercent } from '@/lib/harcerz/format';
 import {
@@ -15,6 +14,7 @@ import {
 } from '@/lib/harcerz/labels';
 import type { Proposal } from '@/lib/harcerz/types';
 import type { HarcerzPaths } from './paths';
+import { ProposalDecision } from './proposals/ProposalDecision';
 import { ExternalLink, Facts, JsonDetails, Tone } from './ui';
 
 export function DiscoveryDetails({ data }: { data: unknown }) {
@@ -75,9 +75,9 @@ function RemovalDetails({ data }: { data: unknown }) {
   );
 }
 
-type Props = { proposal: Proposal; paths: HarcerzPaths; actions?: ReactNode };
+type Props = { proposal: Proposal; paths: HarcerzPaths; canAct: boolean };
 
-export function ProposalCard({ proposal, paths, actions }: Props) {
+export function ProposalCard({ proposal, paths, canAct }: Props) {
   const { account, outcome } = proposal;
   return (
     <article className="harcerz-card harcerz-proposal" id={`proposal-${proposal.id}`}>
@@ -102,10 +102,13 @@ export function ProposalCard({ proposal, paths, actions }: Props) {
       {proposal.kind === 'add' ? <DiscoveryDetails data={proposal.evidence} /> : <RemovalDetails data={proposal.evidence} />}
       <div className="harcerz-proposal__outcome">
         {proposal.status === 'pending' ? (
-          <>
-            <span>Akceptuj: {outcomeLabel(outcome.accept)}</span>
-            <span>Odrzuć: {outcomeLabel(outcome.dismiss)}</span>
-          </>
+          // editors see the outcomes on the buttons below
+          !canAct && (
+            <>
+              <span>Akceptuj: {outcomeLabel(outcome.accept)}</span>
+              <span>Odrzuć: {outcomeLabel(outcome.dismiss)}</span>
+            </>
+          )
         ) : (
           <span>
             {proposalStatusLabel(proposal.status)} {formatDateTime(proposal.decided_at)}
@@ -113,7 +116,7 @@ export function ProposalCard({ proposal, paths, actions }: Props) {
         )}
         <span className="harcerz-muted">zgłoszona {formatDateTime(proposal.created_at)}</span>
       </div>
-      {actions}
+      {canAct && proposal.status === 'pending' && <ProposalDecision proposalId={proposal.id} outcome={outcome} />}
     </article>
   );
 }
