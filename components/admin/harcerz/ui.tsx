@@ -4,20 +4,11 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { HarcerzError } from '@/lib/harcerz/client';
 import type { PillTone } from '@/lib/harcerz/labels';
+import { PROBLEM_MESSAGES } from '@/lib/harcerz/messages';
 import { hrefWith, type SearchParams } from '@/lib/harcerz/params';
 import type { ReviewCounts } from '@/lib/harcerz/types';
 
 // ---------------------------------------------------------------- API problems
-
-const PROBLEM_MESSAGES: Record<HarcerzError['kind'], string> = {
-  not_configured: 'Harcerz nie jest skonfigurowany: brakuje HARCERZ_API_URL lub HARCERZ_API_TOKEN.',
-  unauthorized: 'Harcerz API odrzuca token (HARCERZ_API_TOKEN).',
-  read_only: 'Token Harcerz API jest tylko do odczytu.',
-  not_found: 'Nie znaleziono.',
-  conflict: 'Stan zmienił się w międzyczasie. Odśwież stronę.',
-  invalid: 'Harcerz API zwróciło nieoczekiwane dane. Szczegóły są w logach serwera.',
-  unavailable: 'Harcerz API jest niedostępne. Spróbuj ponownie za chwilę.',
-};
 
 /** A banner for a failed API call. `notFound` replaces the generic 404 message. */
 export function ApiProblem({ error, notFound }: { error: HarcerzError<unknown>; notFound?: ReactNode }) {

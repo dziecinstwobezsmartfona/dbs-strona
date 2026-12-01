@@ -7,6 +7,7 @@ import { formatDateTime, formatDay } from '@/lib/harcerz/format';
 import { digestDateParam } from '@/lib/harcerz/params';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
 import { StoryBlock } from '../ItemCard';
+import { Reviewable } from '../review/Reviewable';
 import { ApiProblem, CountsPills, Empty, ExternalLink, Facts, JsonDetails, Section } from '../ui';
 
 const IDEA_KEYS = ['title', 'format', 'angle'];
@@ -78,9 +79,13 @@ export async function DigestView(props: AdminViewServerProps) {
         {digest.stories.every((story) => story.items.length === 0) ? (
           <Empty>Ten digest nie ma postów.</Empty>
         ) : (
-          digest.stories
-            .filter((story) => story.items.length > 0 || story.title !== null)
-            .map((story, i) => <StoryBlock key={story.title ?? `rest-${i}`} story={story} paths={paths} />)
+          <Reviewable canAct={ctx.canAct} keyboard>
+            {digest.stories
+              .filter((story) => story.items.length > 0 || story.title !== null)
+              .map((story, i) => (
+                <StoryBlock key={story.title ?? `rest-${i}`} story={story} paths={paths} />
+              ))}
+          </Reviewable>
         )}
       </Section>
     </HarcerzPage>

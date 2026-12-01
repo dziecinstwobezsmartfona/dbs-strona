@@ -6,6 +6,7 @@ import { hrefWith, itemFilters } from '@/lib/harcerz/params';
 import { REVIEW_STATUSES } from '@/lib/harcerz/types';
 import { HarcerzPage, harcerzContext } from '../HarcerzPage';
 import { ItemCard } from '../ItemCard';
+import { Reviewable } from '../review/Reviewable';
 import { ApiProblem, Empty, Pager, Section } from '../ui';
 
 const ITEMS_PER_PAGE = 50;
@@ -85,11 +86,13 @@ export async function ItemsView(props: AdminViewServerProps) {
           <Empty>Brak postów dla tych filtrów.</Empty>
         ) : (
           <>
-            <div className="harcerz-items">
-              {result.data.data.map((item) => (
-                <ItemCard key={item.id} item={item} paths={paths} showDigest />
-              ))}
-            </div>
+            <Reviewable canAct={ctx.canAct} keyboard>
+              <div className="harcerz-items">
+                {result.data.data.map((item) => (
+                  <ItemCard key={item.id} item={item} paths={paths} showDigest />
+                ))}
+              </div>
+            </Reviewable>
             <Pager path={paths.items} searchParams={searchParams} nextCursor={result.data.next_cursor} />
           </>
         )}
