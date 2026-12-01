@@ -43,8 +43,65 @@ export default buildConfig({
       graphics: {
         Logo: '/components/Logo#Logo',
         Icon: '/components/Logo#Icon',
-      }
-    }
+      },
+      // Harcerz panel: custom views backed by harcerz-api (lib/harcerz). Each view checks the login itself,
+      // because Payload doesn't run its admin access check for custom views. `exact` so unknown paths are 404.
+      views: {
+        harcerz: {
+          path: '/harcerz',
+          exact: true,
+          Component: '/components/admin/harcerz/views/OverviewView#OverviewView',
+          meta: { title: 'Harcerz' },
+        },
+        harcerzDigest: {
+          path: '/harcerz/digests/:date',
+          exact: true,
+          Component: '/components/admin/harcerz/views/DigestView#DigestView',
+          meta: { title: 'Harcerz – digest' },
+        },
+        harcerzItems: {
+          path: '/harcerz/items',
+          exact: true,
+          Component: '/components/admin/harcerz/views/ItemsView#ItemsView',
+          meta: { title: 'Harcerz – do przetworzenia' },
+        },
+        harcerzAccounts: {
+          path: '/harcerz/accounts',
+          exact: true,
+          Component: '/components/admin/harcerz/views/AccountsView#AccountsView',
+          meta: { title: 'Harcerz – konta' },
+        },
+        harcerzAccount: {
+          path: '/harcerz/accounts/:id',
+          exact: true,
+          Component: '/components/admin/harcerz/views/AccountView#AccountView',
+          meta: { title: 'Harcerz – konto' },
+        },
+        harcerzProposals: {
+          path: '/harcerz/proposals',
+          exact: true,
+          Component: '/components/admin/harcerz/views/ProposalsView#ProposalsView',
+          meta: { title: 'Harcerz – propozycje kont' },
+        },
+      },
+      afterNavLinks: ['/components/admin/harcerz/HarcerzNav#HarcerzNav'],
+    },
+    // Payload always adds the Collections widget, but sets the default layout only when none is given, so
+    // Collections is listed here too. Users who saved their own layout add Harcerz with "add widget".
+    dashboard: {
+      widgets: [
+        {
+          slug: 'harcerz',
+          label: 'Harcerz',
+          Component: '/components/admin/harcerz/HarcerzWidget#HarcerzWidget',
+          minWidth: 'medium',
+        },
+      ],
+      defaultLayout: [
+        { widgetSlug: 'collections', width: 'full' },
+        { widgetSlug: 'harcerz', width: 'full' },
+      ],
+    },
   },
   collections: [Users, Media, Articles, Schools, Activities, SearchIndex],
   globals: [SiteSettings],

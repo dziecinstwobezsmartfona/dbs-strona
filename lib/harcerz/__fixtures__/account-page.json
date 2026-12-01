@@ -1,0 +1,83 @@
+{
+  "data": [
+    {
+      "id": 8,
+      "platform": "facebook",
+      "url": "https://facebook.com/example-2",
+      "name": "tekst 37",
+      "note": "tekst 38",
+      "status": "active",
+      "source": "seed",
+      "discovery": null,
+      "added_at": "2026-11-30T14:37:45.025187Z",
+      "status_changed_at": "2026-11-30T14:37:45.025187Z",
+      "performance": {
+        "checks": 3,
+        "ok_checks": 3,
+        "ok_rate": 1,
+        "failed_in_a_row": 0,
+        "new_posts": 7,
+        "relevant_posts": 1,
+        "digest_items": 1,
+        "selected": 0,
+        "rejected": 0,
+        "last_checked_at": "2026-11-30T22:00:57Z"
+      },
+      "at_risk_reason": null,
+      "pending_proposal": null
+    },
+    {
+      "id": 9,
+      "platform": "facebook",
+      "url": "https://facebook.com/example-3id14",
+      "name": "tekst 39",
+      "note": "tekst 40",
+      "status": "active",
+      "source": "seed",
+      "discovery": null,
+      "added_at": "2026-11-30T14:37:45.349701Z",
+      "status_changed_at": "2026-11-30T14:37:45.349701Z",
+      "performance": {
+        "checks": 3,
+        "ok_checks": 3,
+        "ok_rate": 1,
+        "failed_in_a_row": 0,
+        "new_posts": 15,
+        "relevant_posts": 4,
+        "digest_items": 4,
+        "selected": 0,
+        "rejected": 0,
+        "last_checked_at": "2026-11-30T22:01:18Z"
+      },
+      "at_risk_reason": null,
+      "pending_proposal": null
+    },
+    {
+      "id": 10,
+      "platform": "facebook",
+      "url": "https://facebook.com/example-1",
+      "name": "tekst 41",
+      "note": "tekst 42",
+      "status": "active",
+      "source": "seed",
+      "discovery": null,
+      "added_at": "2026-11-30T14:37:45.673069Z",
+      "status_changed_at": "2026-11-30T14:37:45.673069Z",
+      "performance": {
+        "checks": 3,
+        "ok_checks": 3,
+        "ok_rate": 1,
+        "failed_in_a_row": 0,
+        "new_posts": 12,
+        "relevant_posts": 2,
+        "digest_items": 2,
+        "selected": 0,
+        "rejected": 0,
+        "last_checked_at": "2026-11-30T22:00:45Z"
+      },
+      "at_risk_reason": null,
+      "pending_proposal": null
+    }
+  ],
+  "next_cursor": "tekst 43"
+}

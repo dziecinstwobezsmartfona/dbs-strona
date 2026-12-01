@@ -1,0 +1,709 @@
+// Harcerz admin views. Only Payload theme variables, so light and dark themes (and the brand
+// overrides in app/(payload)/custom.scss) apply. Class names are prefixed with `harcerz-`.
+
+.harcerz {
+  padding-bottom: calc(var(--base) * 3);
+}
+
+// ---------------------------------------------------------------- header and tabs
+
+.harcerz-header {
+  margin: calc(var(--base) * 1.5) 0 calc(var(--base) * 1.5);
+
+  &__title {
+    margin: 0 0 calc(var(--base) * 0.75);
+    overflow-wrap: anywhere;
+  }
+}
+
+.harcerz-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.25) calc(var(--base) * 1);
+  border-bottom: 1px solid var(--theme-elevation-150);
+
+  &__tab {
+    padding: calc(var(--base) * 0.4) 0;
+    margin-bottom: -1px;
+    color: var(--theme-elevation-600);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+
+    &:hover {
+      color: var(--theme-elevation-1000);
+    }
+
+    &--active {
+      color: var(--theme-elevation-1000);
+      border-bottom-color: var(--theme-elevation-1000);
+      font-weight: 600;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- sections and cards
+
+.harcerz-section {
+  margin-bottom: calc(var(--base) * 2);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--base) * 0.5);
+    margin-bottom: calc(var(--base) * 0.75);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}
+
+.harcerz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: calc(var(--base) * 0.75);
+}
+
+.harcerz-card {
+  padding: calc(var(--base) * 0.75) var(--base);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+  min-width: 0;
+
+  &__title {
+    margin: 0 0 calc(var(--base) * 0.25);
+    font-size: 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    color: var(--theme-elevation-600);
+    font-size: 0.875rem;
+  }
+
+  &__number {
+    display: block;
+    font-size: 2rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+}
+
+a.harcerz-card {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--theme-elevation-400);
+  }
+}
+
+.harcerz-muted {
+  color: var(--theme-elevation-600);
+}
+
+.harcerz-empty {
+  padding: var(--base);
+  border: 1px dashed var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+  color: var(--theme-elevation-600);
+  text-align: center;
+}
+
+.harcerz-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.25);
+  vertical-align: middle;
+}
+
+.harcerz-external {
+  overflow-wrap: anywhere;
+}
+
+// ---------------------------------------------------------------- facts and JSON
+
+.harcerz-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: calc(var(--base) * 0.5) var(--base);
+  margin: 0;
+
+  &__item {
+    min-width: 0;
+  }
+
+  dt {
+    color: var(--theme-elevation-600);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.harcerz-json {
+  margin: 0;
+  font-size: 0.875rem;
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(6rem, 12rem) 1fr;
+    gap: calc(var(--base) * 0.5);
+    padding: calc(var(--base) * 0.2) 0;
+    border-top: 1px solid var(--theme-elevation-100);
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  dt {
+    color: var(--theme-elevation-600);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: calc(var(--base) * 1);
+  }
+}
+
+// ---------------------------------------------------------------- tables
+
+.harcerz-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+}
+
+.harcerz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: calc(var(--base) * 0.5) calc(var(--base) * 0.6);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--theme-elevation-100);
+  }
+
+  th {
+    color: var(--theme-elevation-600);
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--theme-elevation-50);
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+// ---------------------------------------------------------------- filters and paging
+
+.harcerz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.35);
+  margin-bottom: calc(var(--base) * 0.75);
+}
+
+.harcerz-chip {
+  padding: calc(var(--base) * 0.2) calc(var(--base) * 0.6);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 999px;
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--theme-elevation-500);
+  }
+
+  &--active {
+    border-color: var(--theme-elevation-1000);
+    background: var(--theme-elevation-1000);
+    color: var(--theme-elevation-0);
+  }
+}
+
+.harcerz-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--base) * 0.5) var(--base);
+  margin-bottom: var(--base);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--base) * 0.2);
+    color: var(--theme-elevation-600);
+    font-size: 0.8125rem;
+  }
+
+  input,
+  select {
+    min-width: 0;
+    padding: calc(var(--base) * 0.3) calc(var(--base) * 0.5);
+    border: 1px solid var(--theme-elevation-200);
+    border-radius: var(--style-radius-s);
+    background: var(--theme-input-bg, var(--theme-elevation-0));
+    color: var(--theme-elevation-1000);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  input[type='number'] {
+    width: 5rem;
+  }
+
+  &__actions {
+    display: flex;
+    gap: calc(var(--base) * 0.5);
+    align-items: center;
+  }
+
+  button {
+    padding: calc(var(--base) * 0.3) calc(var(--base) * 0.8);
+    border: 1px solid var(--theme-elevation-1000);
+    border-radius: var(--style-radius-s);
+    background: var(--theme-elevation-1000);
+    color: var(--theme-elevation-0);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+}
+
+.harcerz-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--base);
+  margin-top: var(--base);
+}
+
+// ---------------------------------------------------------------- digests, stories and items
+
+.harcerz-digest-head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.5);
+  margin-bottom: calc(var(--base) * 1.5);
+
+  &__summary {
+    margin: 0;
+    max-width: 60rem;
+  }
+}
+
+.harcerz-story {
+  margin-bottom: calc(var(--base) * 1.5);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: calc(var(--base) * 0.5);
+    margin-bottom: calc(var(--base) * 0.25);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  &__summary {
+    margin: 0 0 calc(var(--base) * 0.5);
+    color: var(--theme-elevation-700);
+    max-width: 60rem;
+  }
+}
+
+.harcerz-items {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.5);
+}
+
+.harcerz-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.5) var(--base);
+  justify-content: space-between;
+  padding: calc(var(--base) * 0.6) calc(var(--base) * 0.8);
+  border: 1px solid var(--theme-elevation-150);
+  border-left-width: 4px;
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+
+  &--selected {
+    border-left-color: var(--theme-success-500);
+  }
+
+  &--rejected {
+    border-left-color: var(--theme-error-500);
+    opacity: 0.75;
+  }
+
+  &__main {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--base) * 0.25) calc(var(--base) * 0.5);
+    color: var(--theme-elevation-600);
+    font-size: 0.8125rem;
+  }
+
+  &__author {
+    color: var(--theme-elevation-1000);
+    font-weight: 600;
+  }
+
+  &__excerpt {
+    margin: calc(var(--base) * 0.3) 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--base) * 0.35);
+  }
+}
+
+// ---------------------------------------------------------------- proposals
+
+.harcerz-proposal {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.5);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--base) * 0.5);
+  }
+
+  &__outcome {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--base) * 0.25) var(--base);
+    font-size: 0.875rem;
+  }
+
+  &__examples {
+    margin: 0;
+    padding-left: calc(var(--base) * 1);
+    font-size: 0.875rem;
+
+    li + li {
+      margin-top: calc(var(--base) * 0.3);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- verdicts (Step 3)
+
+.harcerz-item {
+  &:focus-visible {
+    outline: 2px solid var(--theme-elevation-1000);
+    outline-offset: 2px;
+  }
+
+  &--saving {
+    opacity: 0.85;
+  }
+
+  &__actions {
+    flex-direction: column;
+    align-items: flex-end;
+
+    @media (max-width: 600px) {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+.harcerz-verdict {
+  display: inline-flex;
+  gap: calc(var(--base) * 0.25);
+
+  &__button {
+    padding: calc(var(--base) * 0.25) calc(var(--base) * 0.6);
+    border: 1px solid var(--theme-elevation-250);
+    border-radius: var(--style-radius-s);
+    background: transparent;
+    color: var(--theme-elevation-800);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--theme-elevation-600);
+      color: var(--theme-elevation-1000);
+    }
+
+    &--select[aria-pressed='true'] {
+      border-color: var(--theme-success-500);
+      background: var(--theme-success-500);
+      color: var(--theme-elevation-0);
+    }
+
+    &--reject[aria-pressed='true'] {
+      border-color: var(--theme-error-500);
+      background: var(--theme-error-500);
+      color: var(--theme-elevation-0);
+    }
+  }
+}
+
+.harcerz-bulk {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.35);
+  margin-left: auto;
+  font-size: 0.8125rem;
+
+  &__button {
+    padding: calc(var(--base) * 0.15) calc(var(--base) * 0.5);
+    border: 1px solid var(--theme-elevation-200);
+    border-radius: var(--style-radius-s);
+    background: transparent;
+    color: var(--theme-elevation-800);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--theme-elevation-600);
+    }
+
+    &--danger {
+      border-color: var(--theme-error-500);
+      background: var(--theme-error-500);
+      color: var(--theme-elevation-0);
+    }
+  }
+}
+
+.harcerz-shortcuts {
+  margin: 0 0 calc(var(--base) * 0.75);
+  font-size: 0.8125rem;
+
+  kbd {
+    padding: 0 calc(var(--base) * 0.25);
+    border: 1px solid var(--theme-elevation-250);
+    border-radius: var(--style-radius-s);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.75rem;
+  }
+}
+
+// ---------------------------------------------------------------- decisions and account forms (Step 4)
+
+.harcerz-button {
+  padding: calc(var(--base) * 0.3) calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s);
+  background: transparent;
+  color: var(--theme-elevation-900);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--theme-elevation-600);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &--primary {
+    border-color: var(--theme-elevation-1000);
+    background: var(--theme-elevation-1000);
+    color: var(--theme-elevation-0);
+  }
+
+  &--danger {
+    border-color: var(--theme-error-500);
+    background: var(--theme-error-500);
+    color: var(--theme-elevation-0);
+  }
+}
+
+.harcerz-decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+
+  &--pending {
+    opacity: 0.7;
+  }
+}
+
+.harcerz-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+  padding: calc(var(--base) * 0.5) calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-warning-500, var(--theme-elevation-400));
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-50);
+  font-size: 0.875rem;
+}
+
+.harcerz-account-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(var(--base) * 0.5) var(--base);
+  margin-top: calc(var(--base) * 0.5);
+}
+
+.harcerz-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.6);
+  max-width: 40rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--base) * 0.2);
+    color: var(--theme-elevation-700);
+    font-size: 0.875rem;
+  }
+
+  input,
+  textarea {
+    padding: calc(var(--base) * 0.35) calc(var(--base) * 0.5);
+    border: 1px solid var(--theme-elevation-200);
+    border-radius: var(--style-radius-s);
+    background: var(--theme-input-bg, var(--theme-elevation-0));
+    color: var(--theme-elevation-1000);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--theme-error-500);
+    font-size: 0.875rem;
+  }
+}
+
+// ---------------------------------------------------------------- dashboard widget (Step 5)
+// Mirrors Payload's CollectionCards layout (widgets/CollectionCards/index.scss), whose styles only load when the
+// Collections widget is on the dashboard.
+
+.harcerz-widget {
+  display: flex;
+  width: 100%;
+  --cols: 5;
+
+  &__group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--base);
+  }
+
+  &__label {
+    margin: 0;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  &__card-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+
+    .card {
+      height: 100%;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 1440px) {
+    --cols: 4;
+  }
+
+  @media (max-width: 1024px) {
+    --cols: 2;
+  }
+
+  @media (max-width: 400px) {
+    --cols: 1;
+  }
+}
+
+// nav badge
+.harcerz-nav-count {
+  margin-left: auto;
+  padding: 0 calc(var(--base) * 0.3);
+  min-width: 1.4em;
+  border-radius: 999px;
+  background: var(--theme-elevation-150);
+  color: var(--theme-elevation-900);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.nav__link:has(.harcerz-nav-count) {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--base) * 0.4);
+}
