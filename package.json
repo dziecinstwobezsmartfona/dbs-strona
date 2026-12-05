@@ -55,6 +55,15 @@
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "happy-dom": "^21.0.4",
-    "postcss-selector-parser": "^6.1.5"
+    "postcss-selector-parser": "^6.1.5",
+    "@payloadcms/db-mongodb": {
+      "mongoose": "8.24.12",
+      "mongoose-lean-virtuals": {
+        "mongoose": "$mongoose"
+      }
+    },
+    "monaco-editor": {
+      "dompurify": "3.5.1"
+    }
   }
 }
