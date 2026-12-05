@@ -29,7 +29,7 @@ export async function GET(request: Request) {
 
     // Group by appropriate field based on parameters
     let groupField = '$schoolVoivodship';
-    let projectFields: any = {
+    const projectFields: any = {
       schoolVoivodship: voivodship ? voivodship : '$_id',
       schoolDistrict: null,
       schoolCounty: null,

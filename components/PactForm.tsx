@@ -158,7 +158,7 @@ export default function PactForm() {
       } else {
         setSubmitMessage(result.message || 'Błąd podczas podpisywania paktu');
       }
-    } catch (error) {
+    } catch {
       setSubmitMessage('Błąd połączenia');
     } finally {
       setIsSubmitting(false);
