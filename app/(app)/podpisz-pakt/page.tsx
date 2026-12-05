@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import Tag from '@/components/Tag';
 import PactForm from '@/components/PactForm';
 

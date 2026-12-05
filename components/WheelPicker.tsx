@@ -14,7 +14,6 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 // --- Tuning knobs ---------------------------------------------------------
 const PILL_HEIGHT = 56;    // px — height of one SLOT; equals the per-step roll distance
 const PILL_GAP = 10;       // px — how much shorter the visible pill is than its slot
-const PILL_WIDTH = 350;    // px — pill width
 const VISIBLE = 3;         // visible slots (must be odd to have a center)
 const TRANSITION_MS = 600; // slide/grow duration — must be < interval
 
@@ -87,7 +86,7 @@ export default function WheelPicker({
         {loop.map((label, i) => {
           const d = Math.min(Math.abs(i - centerPos), 2); // distance bucket: 0,1,2
           const pillStyle: CSSProperties = {
-            width: "full", //PILL_WIDTH,
+            width: "full",
             height: PILL_HEIGHT - PILL_GAP,
             background: `rgba(255, 255, 255, ${BG_ALPHA[d]})`,
             color: `rgba(31, 91, 46, ${TEXT_ALPHA[d]})`,
