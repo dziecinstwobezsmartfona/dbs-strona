@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
+import type { ISubscriber } from '@/lib/models/Subscriber'
 
 let mongod: MongoMemoryServer
 let newsletterPOST: (r: NextRequest) => Promise<Response>
@@ -52,11 +53,11 @@ describe('POST /api/newsletter', () => {
   it('stores a valid subscription with a normalised email and no extra keys', async () => {
     const res = await post({ fullName: ' Jan ', email: '  Jan@Example.COM ', isAdmin: true, createdAt: '2000-01-01' })
     expect(res.status).toBe(200)
-    const docs = await Subscriber.find({}).lean<any[]>()
+    const docs = await Subscriber.find({}).lean<ISubscriber[]>()
     expect(docs).toHaveLength(1)
     expect(docs[0].email).toBe('jan@example.com')
     expect(docs[0].fullName).toBe('Jan')
-    expect(docs[0].isAdmin).toBeUndefined()
+    expect(docs[0]).not.toHaveProperty('isAdmin')
     expect(docs[0].createdAt.getFullYear()).toBeGreaterThan(2020)
   })
 
@@ -64,7 +65,7 @@ describe('POST /api/newsletter', () => {
     await post(valid)
     const res = await post({ fullName: 'Someone Else', email: ' JAN@example.com ' })
     expect(res.status).toBe(200)
-    const docs = await Subscriber.find({}).lean<any[]>()
+    const docs = await Subscriber.find({}).lean<ISubscriber[]>()
     expect(docs).toHaveLength(1)
     expect(docs[0].fullName).toBe('Jan Kowalski')
   })
@@ -160,7 +161,7 @@ describe('POST /api/pakty newsletter branch', () => {
       firstName: 'Ala', lastName: 'Kot', email: 'A@X.pl', schoolId: '22477', numberOfChildren: 1, gdpr_consent: true, newsletter_consent: true,
     }, freshIp(), paktyPOST)
     expect(res.status).toBe(200)
-    const docs = await Subscriber.find({}).lean<any[]>()
+    const docs = await Subscriber.find({}).lean<ISubscriber[]>()
     expect(docs).toHaveLength(1)
     expect(docs[0].fullName).toBe('Old')
     await mongoose.model('Pact').deleteMany({})
@@ -171,7 +172,7 @@ describe('POST /api/pakty newsletter branch', () => {
       firstName: 'Ala', lastName: 'Kot', email: 'new@x.pl', schoolId: '22477', numberOfChildren: 1, gdpr_consent: true, newsletter_consent: true,
     }, freshIp(), paktyPOST)
     expect(res.status).toBe(200)
-    const docs = await Subscriber.find({}).lean<any[]>()
+    const docs = await Subscriber.find({}).lean<ISubscriber[]>()
     expect(docs.map((d) => d.email)).toEqual(['new@x.pl'])
     await mongoose.model('Pact').deleteMany({})
   })

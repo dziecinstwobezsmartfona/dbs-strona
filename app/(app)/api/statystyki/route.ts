@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import type { PipelineStage } from 'mongoose';
 import dbConnect from '../../../../lib/mongodb';
 import Pact from '../../../../lib/models/Pact';
+import { pactFilter } from '../../../../lib/stats';
 
 // Required for Netlify deployment - ensures this route runs as a Node.js function
 export const runtime = 'nodejs';
@@ -16,20 +18,17 @@ export async function GET(request: Request) {
     const county = url.searchParams.get('county');
 
     // Build aggregation pipeline
-    const pipeline: any[] = [];
+    const pipeline: PipelineStage[] = [];
 
     // Add match stage if filtering by parameters
-    if (voivodship || district || county) {
-      const matchStage: any = {};
-      if (voivodship) matchStage.schoolVoivodship = voivodship;
-      if (district) matchStage.schoolDistrict = district;
-      if (county) matchStage.schoolCounty = county;
+    const matchStage = pactFilter(url.searchParams);
+    if (Object.keys(matchStage).length > 0) {
       pipeline.push({ $match: matchStage });
     }
 
     // Group by appropriate field based on parameters
     let groupField = '$schoolVoivodship';
-    const projectFields: any = {
+    const projectFields: Record<string, string | number | null> = {
       schoolVoivodship: voivodship ? voivodship : '$_id',
       schoolDistrict: null,
       schoolCounty: null,
