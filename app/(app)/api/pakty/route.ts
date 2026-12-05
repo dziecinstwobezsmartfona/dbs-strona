@@ -10,6 +10,7 @@ import { addSubscriber } from '../../../../lib/subscribers';
 import { brevoErrorCode, errorSummary } from '../../../../lib/log';
 import { getSchoolsRegistry, resolveSchool } from '../../../../lib/schoolsRegistry';
 import { isDuplicateKeyError } from '../../../../lib/mongoErrors';
+import { getEnv } from '../../../../lib/env';
 
 // Required for Netlify deployment - ensures this route runs as a Node.js function
 export const runtime = 'nodejs';
@@ -23,19 +24,12 @@ const EMAIL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 // Send transactional email via Brevo API
 async function sendBrevoEmail(firstName: string, lastName: string, email: string) {
-  const apiKey = process.env.BREVO_API_KEY;
-
-  if (!apiKey) {
-    console.error('BREVO_API_KEY is not set in environment variables');
-    return false;
-  }
-
   try {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
         'accept': 'application/json',
-        'api-key': apiKey,
+        'api-key': getEnv().BREVO_API_KEY,
         'content-type': 'application/json',
       },
       body: JSON.stringify({

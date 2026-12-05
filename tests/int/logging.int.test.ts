@@ -79,7 +79,6 @@ beforeEach(async () => {
       output.push(args.map((a) => (typeof a === 'string' ? a : inspect(a, { depth: Infinity }))).join(' '))
     })
   }
-  process.env.BREVO_API_KEY = 'test-key'
   // never call the real Brevo API
   brevo.mockReset().mockImplementation(async () => Response.json({ messageId: 'm1' }, { status: 201 }))
   vi.stubGlobal('fetch', brevo)
@@ -88,7 +87,6 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  delete process.env.BREVO_API_KEY
 })
 
 describe('POST /api/pakty logging', () => {

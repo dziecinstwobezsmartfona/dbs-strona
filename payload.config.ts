@@ -19,17 +19,19 @@ import { SearchIndex } from "./collections/SearchIndex";
 import { SiteSettings } from "./globals/SiteSettings";
 import { YouTubeBlock } from "./blocks/YouTube";
 import { syncStaticPages } from "./lib/search/syncStaticPages";
+import { getEnv } from "./lib/env";
 
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+const env = getEnv();
 
 const s3Config: S3ClientConfig = {
-  endpoint: process.env.AWS_ENDPOINT_URL,
-  region: process.env.AWS_DEFAULT_REGION,
+  endpoint: env.AWS_ENDPOINT_URL,
+  region: env.AWS_DEFAULT_REGION,
   credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+    accessKeyId: env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
   },
 };
 
@@ -118,12 +120,12 @@ export default buildConfig({
       console.error('Static page search sync failed:', error);
     }
   },
-  secret: process.env.PAYLOAD_SECRET || "",
+  secret: env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
   db: mongooseAdapter({
-    url: process.env.DATABASE_URL || "",
+    url: env.DATABASE_URL,
   }),
   sharp,
   plugins: [
@@ -131,12 +133,12 @@ export default buildConfig({
       collections: {
         media: true,
       },
-      bucket: process.env.AWS_S3_BUCKET_NAME || '',
+      bucket: env.AWS_S3_BUCKET_NAME,
       config: s3Config,
     }),
   ],
   email: brevoAdapter({
-    apiKey: process.env.BREVO_API_KEY || '',
+    apiKey: env.BREVO_API_KEY,
     defaultFromAddress: 'noreply@dziecinstwobezsmartfona.pl',
     defaultFromName: 'Dzieciństwo Bez Smartfona',
   }),

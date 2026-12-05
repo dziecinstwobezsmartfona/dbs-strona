@@ -1,16 +1,11 @@
 import { setServers } from "node:dns/promises";
 import mongoose from 'mongoose';
+import { getEnv } from './env';
 
 setServers(["1.1.1.1", "8.8.8.8"]);
 
 // Query operators ($gt, $ne, ...) coming from user input are treated as plain values
 mongoose.set('sanitizeFilter', true);
-
-const MONGODB_URI = process.env.MONGODB_URI!;
-
-if (!MONGODB_URI) {
-  throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
-}
 
 /**
  * Global is used here to maintain a cached connection across hot reloads
@@ -33,7 +28,7 @@ async function dbConnect() {
       bufferCommands: false,
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+    cached.promise = mongoose.connect(getEnv().MONGODB_URI, opts).then((mongoose) => {
       return mongoose;
     });
   }
