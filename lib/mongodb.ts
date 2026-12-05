@@ -1,16 +1,15 @@
-import { setServers } from "node:dns/promises";
 import mongoose from 'mongoose';
 import { getEnv } from './env';
-
-setServers(["1.1.1.1", "8.8.8.8"]);
 
 // Query operators ($gt, $ne, ...) coming from user input are treated as plain values
 mongoose.set('sanitizeFilter', true);
 
 /**
- * Global is used here to maintain a cached connection across hot reloads
- * in development. This prevents connections growing exponentially
- * during API Route usage.
+ * Connection for the pact features (pacts, newsletter subscribers, rate limits), on MONGODB_URI.
+ * Deliberately independent of Payload, which opens its own connection on DATABASE_URL with its own
+ * copy of Mongoose, so the two can live in different databases.
+ *
+ * The connection is cached on globalThis so hot reloads in development don't open a new one each time.
  */
 declare global {
   var mongooseCache: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null } | undefined;
@@ -28,9 +27,7 @@ async function dbConnect() {
       bufferCommands: false,
     };
 
-    cached.promise = mongoose.connect(getEnv().MONGODB_URI, opts).then((mongoose) => {
-      return mongoose;
-    });
+    cached.promise = mongoose.connect(getEnv().MONGODB_URI, opts);
   }
 
   try {

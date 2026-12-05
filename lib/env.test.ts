@@ -55,6 +55,28 @@ describe('parseEnv', () => {
     expect(errorOf({ ...valid, AWS_ENDPOINT_URL: 'ftp://x' })).toContain('AWS_ENDPOINT_URL must be an http(s) URL')
   })
 
+  it('parses DNS_SERVERS as an optional list of IP addresses', () => {
+    expect(parseEnv(valid).DNS_SERVERS).toBeUndefined()
+    expect(parseEnv({ ...valid, DNS_SERVERS: '' }).DNS_SERVERS).toBeUndefined()
+    expect(parseEnv({ ...valid, DNS_SERVERS: '1.1.1.1, 8.8.8.8' }).DNS_SERVERS).toEqual(['1.1.1.1', '8.8.8.8'])
+    expect(parseEnv({ ...valid, DNS_SERVERS: '2606:4700:4700::1111,1.1.1.1,' }).DNS_SERVERS)
+      .toEqual(['2606:4700:4700::1111', '1.1.1.1'])
+  })
+
+  it('rejects a DNS_SERVERS entry that is not an IP address, without quoting it', () => {
+    const message = errorOf({ ...valid, DNS_SERVERS: '1.1.1.1,dns.google' })
+    expect(message).toContain('DNS_SERVERS')
+    expect(message).toContain('comma-separated list of IP addresses')
+    expect(message).not.toContain('dns.google')
+    expect(errorOf({ ...valid, DNS_SERVERS: ' , ' })).toContain('DNS_SERVERS')
+  })
+
+  it('keeps DATABASE_URL and MONGODB_URI independent', () => {
+    const env = parseEnv({ ...valid, DATABASE_URL: 'mongodb://cms-host/cms', MONGODB_URI: 'mongodb://pact-host/pacts' })
+    expect([env.DATABASE_URL, env.MONGODB_URI]).toEqual(['mongodb://cms-host/cms', 'mongodb://pact-host/pacts'])
+    expect(errorOf({ ...valid, MONGODB_URI: undefined })).toContain('MONGODB_URI is missing')
+  })
+
   it('never quotes a value in the error', () => {
     const message = errorOf({ ...valid, DATABASE_URL: 'http://user:dbpass-123@host', FRONTEND_URL: 'not a url s3cr3t', AWS_DEFAULT_REGION: undefined })
     for (const secret of ['dbpass-123', 's3cr3t', ...Object.values(valid)]) expect(message).not.toContain(secret)
