@@ -11,8 +11,17 @@ const url = required.pipe(z.url({ protocol: /^https?$/, error: 'must be an http(
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
 
+// "1.1.1.1, 8.8.8.8" -> ['1.1.1.1', '8.8.8.8']
+const ipList = z
+  .string()
+  .transform((value) => value.split(',').map((entry) => entry.trim()).filter(Boolean))
+  .pipe(z.array(z.union([z.ipv4(), z.ipv6()], { error: 'must be a comma-separated list of IP addresses' })).min(1));
+
 const envSchema = z.object({
   PAYLOAD_SECRET: required,
+  // Two connections on purpose: Payload (content, knowledge base) and the pact features (pacts,
+  // newsletter, rate limits) are kept independent. Today they share one Atlas database to save cost,
+  // but either can be moved to its own database by changing only its URL. Do not merge them.
   DATABASE_URL: mongoUrl,
   MONGODB_URI: mongoUrl,
   BREVO_API_KEY: required,
@@ -24,6 +33,9 @@ const envSchema = z.object({
   AWS_ENDPOINT_URL: optional(url),
   // base URL of the site, used in the password reset email
   FRONTEND_URL: url,
+  // DNS servers for the whole process, only for machines whose resolver can't look up mongodb+srv
+  // names (seen on Windows dev machines). Leave unset in production.
+  DNS_SERVERS: optional(ipList),
 });
 
 export type Env = z.infer<typeof envSchema>;
