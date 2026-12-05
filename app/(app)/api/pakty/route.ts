@@ -9,6 +9,7 @@ import { clientIp, readJsonObject, tooManyRequests } from '../../../../lib/http'
 import { addSubscriber } from '../../../../lib/subscribers';
 import { brevoErrorCode, errorSummary } from '../../../../lib/log';
 import { getSchoolsRegistry, resolveSchool } from '../../../../lib/schoolsRegistry';
+import { isDuplicateKeyError } from '../../../../lib/mongoErrors';
 
 // Required for Netlify deployment - ensures this route runs as a Node.js function
 export const runtime = 'nodejs';
@@ -105,18 +106,20 @@ export async function POST(request: NextRequest) {
       return tooManyRequests(EMAIL_LIMIT.windowSeconds);
     }
 
-    const existingPact = await Pact.exists({ email: data.email, schoolId: data.schoolId });
-    if (existingPact) {
-      // Silently ignore and proceed as if the record was added
-      return NextResponse.json({ success: true, message: SUCCESS_MESSAGE });
-    }
-
     const recentPactForEmail = await Pact.exists({
       email: data.email,
       createdAt: mongoose.trusted({ $gt: new Date(Date.now() - EMAIL_COOLDOWN_MS) }),
     });
 
-    await new Pact(data).save();
+    try {
+      await Pact.create(data);
+    } catch (error) {
+      // Already signed for this school (unique index): answer as if the record was added
+      if (isDuplicateKeyError(error, ['email', 'schoolId'])) {
+        return NextResponse.json({ success: true, message: SUCCESS_MESSAGE });
+      }
+      throw error;
+    }
 
     if (data.newsletter_consent) {
       await addSubscriber({ fullName: `${data.firstName} ${data.lastName}`, email: data.email });
