@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { MAX_CHILDREN, NO_SCHOOL_ID, NO_SCHOOL_LABEL, emailField, numberOfChildrenField, GDPR_CONSENT_MESSAGE } from '../lib/schemas/pact';
@@ -68,7 +68,7 @@ export default function PactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
 
-  const { register, handleSubmit, control, formState: { errors }, setValue, watch } = useForm<FormData>({
+  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm<FormData>({
     resolver: zodResolver(schema),
     mode: 'onChange',
     defaultValues: {
@@ -87,14 +87,19 @@ export default function PactForm() {
   });
 
   // Watch fields for submit button and cascading
-  const gdpr_consent = watch('gdpr_consent');
-  const firstName = watch('firstName');
-  const lastName = watch('lastName');
-  const email = watch('email');
-  const watchedVoivodship = watch('voivodship');
-  const watchedDistrict = watch('district');
-  const watchedCounty = watch('county');
-  const watchedSchoolId = watch('schoolId');
+  const [
+    gdpr_consent,
+    firstName,
+    lastName,
+    email,
+    watchedVoivodship,
+    watchedDistrict,
+    watchedCounty,
+    watchedSchoolId,
+  ] = useWatch({
+    control,
+    name: ['gdpr_consent', 'firstName', 'lastName', 'email', 'voivodship', 'district', 'county', 'schoolId'],
+  });
 
   // Each level is fetched from the server only when its parent is chosen
   const voivodshipsQ = useRegistry({});

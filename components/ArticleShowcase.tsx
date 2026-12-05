@@ -3,6 +3,7 @@ import { getPayload } from 'payload';
 import configPromise from '@payload-config';
 import ArticleCard from './ArticleCard';
 import { Article, Media } from '@/payload-types';
+import { shuffle } from '@/lib/shuffle';
 
 type Props = {
   slugs?: string[];
@@ -120,9 +121,7 @@ export default async function ArticleShowcase({
         limit: 50,
       });
 
-      fillerArticles = [...result.docs]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, needed) as Article[];
+      fillerArticles = shuffle(result.docs).slice(0, needed) as Article[];
     }
 
     articles = [...specifiedArticles, ...fillerArticles].slice(0, 5);

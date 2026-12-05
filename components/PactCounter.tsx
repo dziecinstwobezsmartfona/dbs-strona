@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import LoadingSpinner from "./LoadingSpinner";
 
 interface PactCounterProps {
   /** Font family to use (e.g., 'font-menu', 'font-sans', 'font-title') */
@@ -196,21 +197,6 @@ const PactCounter: React.FC<PactCounterProps> = ({
     items-center
     justify-center
   `.trim();
-
-  // Loading spinner component with proper colors
-  const LoadingSpinner = () => (
-    <div className="flex items-center justify-center">
-      <div 
-        className="w-12 h-12 border-4 rounded-full animate-spin-custom spinner-debug"
-        style={{
-          borderWidth: '4px',
-          borderColor: 'var(--foreground) transparent var(--secondary-background) transparent',
-          animation: 'spin-custom 1s linear infinite',
-          transformOrigin: 'center'
-        }}
-      ></div>
-    </div>
-  );
 
   return (
     <div className={containerClasses}>
