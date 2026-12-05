@@ -6,7 +6,6 @@ import { getPayload } from 'payload';
 import configPromise from '@payload-config';
 import ArticleShowcase from '@/components/ArticleShowcase';
 import type { Article } from '@/payload-types';
-//import WebinarPopup from '@/components/WebinarPopup';
 
 export default async function Home() {
   const payload = await getPayload({ config: configPromise });
@@ -24,7 +23,6 @@ export default async function Home() {
     .map((a) => a.slug);
   return (
     <main className="container">
-      {/* <WebinarPopup /> */}
       {/* Title section */}
       <section className="relative w-screen overflow-hidden">
         {/* Background Video */}
@@ -95,14 +93,14 @@ export default async function Home() {
         {/* Nasza misja / "dylemat" */}
         <section className="flex flex-col bg-white rounded-3xl items-center justify-center w-3/4 mx-auto mb-16">
           <div className="flex flex-col w-[90%] lg:w-[80%] mx-auto items-left justify-center mb-8 font-sans">
-            <p className="text-3xl/10 md:text-5xl/20 xl:text-6xl/24 mt-8 mb-6 text-center font-title">Ruch społeczny "Dzieciństwo Bez Smartfona"</p>
+            <p className="text-3xl/10 md:text-5xl/20 xl:text-6xl/24 mt-8 mb-6 text-center font-title">Ruch społeczny „Dzieciństwo Bez Smartfona”</p>
             <p className="text-md md:text-lg xl:text-xl pb-6 text-center"><b>Smartfony fundamentalnie zmieniły dzieciństwo. Na gorsze.</b></p>
             <p className="text-md md:text-lg xl:text-xl pb-6">Dzieci najpierw dostawały smartfony, bo <b>prawie nikt nie był świadomy</b> płynącego z nich zagrożenia, a teraz je dostają, ponieważ sprawy zaszły tak daleko, że <b>rodzice nie widzą innego wyjścia</b>.</p>
             <p className="text-md md:text-lg xl:text-xl pb-6">Kiedy większość dzieci ma smartfona z najaktualniejszymi aplikacjami, rezygnacja z niego wydaje się odsunięciem dziecka od rówieśników.</p>
             <p className="text-md md:text-lg xl:text-xl pb-2">Rodzice mają wrażenie, że stoją przed <b>niemożliwym wyborem</b>:</p>
-            <p className="text-md md:text-lg xl:text-xl pb-2">☹️ Powiedzieć „<b>tak</b>" smartfonowi i <b>ryzykować zdrowie swojego dziecka</b></p>
-            <p className="text-md md:text-lg xl:text-xl pb-6">☹️ Albo powiedzieć „<b>nie</b>" i <b>zaryzykować odcięcie dziecka od rówieśników</b></p>
-            <p className="text-md md:text-lg xl:text-xl pb-6">Ale czy na pewno powiedzenie "nie" smartfonom dla dzieci jest niemożliwe?</p>
+            <p className="text-md md:text-lg xl:text-xl pb-2">☹️ Powiedzieć „<b>tak</b>” smartfonowi i <b>ryzykować zdrowie swojego dziecka</b></p>
+            <p className="text-md md:text-lg xl:text-xl pb-6">☹️ Albo powiedzieć „<b>nie</b>” i <b>zaryzykować odcięcie dziecka od rówieśników</b></p>
+            <p className="text-md md:text-lg xl:text-xl pb-6">Ale czy na pewno powiedzenie „nie” smartfonom dla dzieci jest niemożliwe?</p>
             <p className="text-md md:text-lg xl:text-xl pb-6 text-center"><b>Rozwiązaniem jest współpraca.</b></p>
             <p className="text-md md:text-lg xl:text-xl mb-8">Zgadzając się <b>zbiorowo</b> na opóźnienie momentu wręczenia dzieciom smartfonów, możemy odwrócić bieg wydarzeń i odzyskać dzieciństwo z „rąk” gigantów technologicznych. Jeśli będziemy działać w grupie, zmiana jest nie tylko możliwa – jest <b>nieunikniona</b>.</p>
           </div>

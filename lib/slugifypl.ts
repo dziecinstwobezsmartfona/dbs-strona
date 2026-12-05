@@ -9,7 +9,7 @@ export function slugifypl(text: string): string {
     'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
   };
 
-  let slug = text
+  const slug = text
     .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, m => polishToAscii[m] || m)
     .normalize('NFD')                    // decompose remaining diacritics
     .replace(/[\u0300-\u036f]/g, '')     // remove them

@@ -1,6 +1,6 @@
 import { buildConfig } from "payload";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
-import { BlocksFeature, defaultEditorFeatures, lexicalEditor } from "@payloadcms/richtext-lexical";
+import { BlocksFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
 import { brevoAdapter } from "./lib/BrevoAdapter";
 import { s3Storage } from '@payloadcms/storage-s3';
 

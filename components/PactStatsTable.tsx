@@ -113,17 +113,6 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, c
       .join(' ');
   };
 
-  const formatSchoolName = (name: string): string => {
-    if (!name) return 'Brak danych';
-    
-    // Convert to lowercase and capitalize first letter of each word
-    return name
-      .toLowerCase()
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-  };
-
   const formatNumber = (num: number): string => {
     return num.toLocaleString("pl-PL");
   };

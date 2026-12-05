@@ -1,4 +1,5 @@
 export const Logo = () => (
+  // eslint-disable-next-line @next/next/no-img-element -- admin logo, sized by CSS
   <img
     src="/images/logo2.png"
     alt="Dzieciństwo Bez Smartfona"
@@ -8,6 +9,7 @@ export const Logo = () => (
 )
 
 export const Icon = () => (
+  // eslint-disable-next-line @next/next/no-img-element -- admin logo, sized by CSS
   <img
     src="/images/logo2.png"
     alt="Dzieciństwo Bez Smartfona"

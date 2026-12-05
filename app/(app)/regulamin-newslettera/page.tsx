@@ -9,9 +9,9 @@ export default function RegulaminNewslettera() {
             </header>
             <section className="flex flex-col bg-white rounded-3xl items-center justify-center w-3/4 mx-auto mb-16">
                 <div className="text-left w-full p-8 lg:p-16">
-                    <h1 className="text-2xl xl:text-3xl font-title pb-6">Regulamin newslettera Fundacji "Dzieciństwo Bez Smartfona"</h1>
+                    <h1 className="text-2xl xl:text-3xl font-title pb-6">Regulamin newslettera Fundacji „Dzieciństwo Bez Smartfona”</h1>
                     <p className="text-sm xl:text-lg font-sans pb-6">
-                        Regulamin newslettera Fundacji "Dzieciństwo Bez Smartfona", zwany dalej „Regulaminem" określa prawa i obowiązki stron usługi świadczonej elektronicznie za pośrednictwem serwisu pod adresem https://dziecinstwobezsmartfona.pl.
+                        Regulamin newslettera Fundacji „Dzieciństwo Bez Smartfona”, zwany dalej „Regulaminem” określa prawa i obowiązki stron usługi świadczonej elektronicznie za pośrednictwem serwisu pod adresem https://dziecinstwobezsmartfona.pl.
                     </p>
 
                     <h2 className="text-xl xl:text-2xl font-title pb-4">§ 1. Definicje</h2>
@@ -19,7 +19,7 @@ export default function RegulaminNewslettera() {
                         W Regulaminie poszczególne pojęcia otrzymują wskazane poniżej znaczenia:
                     </p>
                     <ul className="text-sm xl:text-lg font-sans pb-6 list-disc list-inside">
-                        <li><strong>Fundacja</strong> - Fundacja "Dzieciństwo Bez Smartfona" z siedzibą w Warszawie, Aleje Jerozolimskie 109/70, 02-011 Warszawa</li>
+                        <li><strong>Fundacja</strong> - Fundacja „Dzieciństwo Bez Smartfona” z siedzibą w Warszawie, Aleje Jerozolimskie 109/70, 02-011 Warszawa</li>
                         <li><strong>Link Aktywacyjny</strong> - adres strony WWW w formacie URL, przez użycie którego Użytkownik kończy proces zawierania Umowy Newslettera;</li>
                         <li><strong>Newsletter</strong> - wiadomość przekazywana przez Fundację pocztą elektroniczną, zawierająca informacje o działalności Fundacji, realizowanych, organizowanych i współorganizowanych przez nią akcjach, kampaniach społecznych i wydarzeniach, oraz o funkcjonalnościach Serwisu, a także zawierając informacje marketingowe;</li>
                         <li><strong>Umowa Newslettera</strong> - zobowiązanie, którego przedmiotem jest nieodpłatne świadczenie przez Fundację na rzecz Użytkownika, usługi polegającej na przesyłaniu newslettera na adres e-mailowy wskazany przez Użytkownika;</li>
@@ -33,7 +33,7 @@ export default function RegulaminNewslettera() {
                     </p>
                     <ul className="text-sm xl:text-lg font-sans pb-6 list-disc list-inside">
                         <li>zaakceptowanie Regulaminu;</li>
-                        <li>wprowadzenie przez Użytkownika adresu poczty elektronicznej w okienku "Dołącz do naszego newslettera", na który ma być dostarczany Newsletter i kliknięcie w przycisk znajdujący się przy wprowadzonym adresie e-mail;</li>
+                        <li>wprowadzenie przez Użytkownika adresu poczty elektronicznej w okienku „Dołącz do naszego newslettera”, na który ma być dostarczany Newsletter i kliknięcie w przycisk znajdujący się przy wprowadzonym adresie e-mail;</li>
                         <li>spełnianie warunków technicznych koniecznych do korzystania z Newslettera;</li>
                         <li>kliknięcie w Link Aktywacyjny przesłany przez Fundację, na adres wprowadzony w sposób wskazany w lit. b) powyżej.</li>
                     </ul>
@@ -41,7 +41,7 @@ export default function RegulaminNewslettera() {
                         Użytkownik może rozwiązać Umowę Newslettera w każdej chwili poprzez:
                     </p>
                     <ul className="text-sm xl:text-lg font-sans pb-6 list-disc list-inside">
-                        <li>kliknięcie linka „Rezygnacja z Newslettera" podanego w każdej wiadomości Newslettera,</li>
+                        <li>kliknięcie linka „Rezygnacja z Newslettera” podanego w każdej wiadomości Newslettera,</li>
                         <li>wysłanie na adres poczty elektronicznej kontakt@dziecinstwobezsmartfona.pl oświadczenia o rezygnacji z Newslettera.</li>
                     </ul>
                     <p className="text-sm xl:text-lg font-sans pb-6">

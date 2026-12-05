@@ -17,7 +17,7 @@ export default function Footer() {
             alt="Dzieciństwo Bez Smartfona Logo"
           />
           <div className="md:ml-4 mt-4 md:mt-0 text-center md:text-left text-xs md:text-sm">
-            <p><b>Fundacja "Dzieciństwo Bez Smartfona"</b></p>
+            <p><b>Fundacja „Dzieciństwo Bez Smartfona”</b></p>
             <p className="pb-4">KRS: 0001256605  NIP: 7011300985  REGON: 545328052</p>
             <p>Aleje Jerozolimskie 109/70</p>
             <p>02-011 Warszawa</p>
