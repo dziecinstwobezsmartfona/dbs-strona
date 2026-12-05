@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
 import type { IPact } from '@/lib/models/Pact'
@@ -24,7 +24,6 @@ const email = () => `p${++emailN}@example.com`
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create()
   process.env.MONGODB_URI = mongod.getUri('pakty-test')
-  delete process.env.BREVO_API_KEY
   mongoose = (await import('mongoose')).default
   paktyPOST = (await import('@/app/(app)/api/pakty/route')).POST
   Pact = (await import('@/lib/models/Pact')).default
@@ -41,6 +40,15 @@ afterAll(async () => {
 beforeEach(async () => {
   await Pact.deleteMany({})
   await RateLimit.deleteMany({})
+})
+
+beforeEach(() => {
+  // the Brevo key is always configured now, so never let the route reach the real API
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ messageId: 'm1' }, { status: 201 })))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 describe('POST /api/pakty school validation', () => {
@@ -99,18 +107,12 @@ describe('POST /api/pakty concurrent duplicates (MED-3)', () => {
   it('stores one pact and sends one email for simultaneous identical requests', async () => {
     const brevo = vi.fn(async () => new Response('{}', { status: 201 }))
     vi.stubGlobal('fetch', brevo)
-    process.env.BREVO_API_KEY = 'test-key'
-    try {
-      const e = email()
-      // 3 = the per-email rate limit, so every request gets past it and reaches the insert
-      const responses = await Promise.all([1, 2, 3].map(() => post({ ...person, email: e, schoolId: '22477' })))
-      expect(responses.map((r) => r.status)).toEqual([200, 200, 200])
-      expect(await Pact.countDocuments({ email: e })).toBe(1)
-      expect(brevo).toHaveBeenCalledTimes(1)
-    } finally {
-      vi.unstubAllGlobals()
-      delete process.env.BREVO_API_KEY
-    }
+    const e = email()
+    // 3 = the per-email rate limit, so every request gets past it and reaches the insert
+    const responses = await Promise.all([1, 2, 3].map(() => post({ ...person, email: e, schoolId: '22477' })))
+    expect(responses.map((r) => r.status)).toEqual([200, 200, 200])
+    expect(await Pact.countDocuments({ email: e })).toBe(1)
+    expect(brevo).toHaveBeenCalledTimes(1)
   })
 
   it('treats a different email case as the same parent', async () => {
