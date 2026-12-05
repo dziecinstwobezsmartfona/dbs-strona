@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
+import type { IPact } from '@/lib/models/Pact'
 
 let mongod: MongoMemoryServer
 let paktyPOST: (r: NextRequest) => Promise<Response>
@@ -45,7 +46,7 @@ describe('POST /api/pakty school validation', () => {
   it('stores registry values and ignores a fake name/region sent by the client', async () => {
     const res = await post({ ...person, email: email(), schoolId: '22477', schoolName: 'FAKE', schoolVoivodship: 'FAKE', voivodship: 'FAKE', district: 'FAKE', county: 'FAKE' })
     expect(res.status).toBe(200)
-    const doc = await Pact.findOne({}).lean<any>()
+    const doc = await Pact.findOne({}).orFail().lean<IPact>()
     expect(doc.schoolId).toBe('22477')
     expect(doc.schoolName).toContain('ABOR')
     expect(doc.schoolVoivodship).toBe('DOLNOŚLĄSKIE')
@@ -62,7 +63,7 @@ describe('POST /api/pakty school validation', () => {
   it('accepts "no school yet" with an existing region', async () => {
     const res = await post({ ...person, email: email(), schoolId: '0', voivodship: 'DOLNOŚLĄSKIE', district: 'Wrocław', county: 'Wrocław-Krzyki' })
     expect(res.status).toBe(200)
-    const doc = await Pact.findOne({}).lean<any>()
+    const doc = await Pact.findOne({}).orFail().lean<IPact>()
     expect(doc.schoolId).toBe('0')
     expect(doc.schoolName).toBe('Moje dzieci nie chodzą jeszcze do szkoły')
     expect(doc.schoolCounty).toBe('Wrocław-Krzyki')

@@ -8,8 +8,8 @@ export default function NaszWplyw() {
             <header className="flex flex-col w-3/4 lg:w-1/2 mx-auto items-center justify-center text-center">
                 <Tag className="bg-black/10 text-foreground mb-12">Nasz Wpływ</Tag>
                 <p className="text-5xl/16 md:text-6xl/20 xl:text-8xl/32 font-title mb-12">Zmiana jest zaraźliwa</p>
-                <p className="text-lg md:text-base xl:text-xl mb-8">„Dzieciństwo Bez Smartfona" to nie kampania – to <b>zmiana kulturowa</b>, która zyskuje popularność na całym świecie.</p>
-                <p className="text-lg md:text-base xl:text-xl mb-8">Rodziny stawiają opór, co zmienia charakter rozmów, a <b>presja</b>, by dać dzieciom smartfona, „bo wszyscy inni go mają", <b>w końcu zaczyna ustępować</b>.</p>
+                <p className="text-lg md:text-base xl:text-xl mb-8">„Dzieciństwo Bez Smartfona” to nie kampania – to <b>zmiana kulturowa</b>, która zyskuje popularność na całym świecie.</p>
+                <p className="text-lg md:text-base xl:text-xl mb-8">Rodziny stawiają opór, co zmienia charakter rozmów, a <b>presja</b>, by dać dzieciom smartfona, „bo wszyscy inni go mają”, <b>w końcu zaczyna ustępować</b>.</p>
                 <p className="text-lg md:text-base xl:text-xl mb-8">Dzięki temu, dzieciństwo zaczyna się zmieniać, a <b>każdy dodatkowy rok dziecka bez smartfona to zwycięstwo</b>. Każdy niekupiony smartfon, każda usunięta aplikacja, każda szczera rozmowa – to wszystko jest ważne.</p>
                 <p className="text-lg md:text-base xl:text-xl mb-12">Tak właśnie dokonuje się zmiana: <b>krok po kroku, rozmowa po rozmowie, rodzina po rodzinie</b>.</p>
             </header>
@@ -33,7 +33,7 @@ export default function NaszWplyw() {
                 </div>
                 {/* Statystyki */}
                 <section className="flex flex-col w-full p-8 lg:p-16 text-center text-3xl md:text-4xl xl:text-5xl/16 font-title">
-                    <p className="text-sm xl:text-lg font-sans py-b lg:pb-16"><b>W Polsce dopiero rozpoczynamy, ale w Wielkiej Brytanii, gdzie "Dzieciństwo Bez Smartfona" się narodziło, statystyki wyglądają następująco:</b></p>
+                    <p className="text-sm xl:text-lg font-sans py-b lg:pb-16"><b>W Polsce dopiero rozpoczynamy, ale w Wielkiej Brytanii, gdzie „Dzieciństwo Bez Smartfona” się narodziło, statystyki wyglądają następująco:</b></p>
                     <div className="w-full p-4"><div className="w-full border-b border-gray-300"></div></div>
                     <div className="w-full p-4">
                         <p>✍️ Ponad 175 000 podpisanych Paktów Rodziców</p>

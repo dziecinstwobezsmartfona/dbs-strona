@@ -1,43 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { newsletterSubscriptionSchema as schema, type NewsletterSubscription as FormData } from '../lib/schemas/newsletter';
+import LoadingSpinner from './LoadingSpinner';
 
 type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
 
-const LoadingSpinner = () => (
-  <div className="flex items-center justify-center py-8">
-    <div
-      className="w-12 h-12 rounded-full animate-spin-custom spinner-debug"
-      style={{
-        borderWidth: '4px',
-        borderStyle: 'solid',
-        borderColor: 'var(--foreground) transparent var(--secondary-background) transparent',
-        animation: 'spin-custom 1s linear infinite',
-        transformOrigin: 'center',
-      }}
-    />
-  </div>
-);
-
+/**
+ * The form lives in the footer, which survives client-side navigation.
+ * Keying the inner form by path remounts it on every navigation, so the
+ * fields and the status message start fresh on each page.
+ */
 export default function NewsletterForm() {
+  const pathname = usePathname();
+  return <NewsletterFormInner key={pathname} />;
+}
+
+function NewsletterFormInner() {
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
-  const pathname = usePathname();
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { fullName: '', email: '', website: '' },
   });
-
-  useEffect(() => {
-    setSubmitStatus('idle');
-    setErrorMessage('');
-    reset();
-  }, [pathname]);
 
   const onSubmit = async (data: FormData) => {
     setSubmitStatus('submitting');
@@ -91,7 +80,7 @@ export default function NewsletterForm() {
         </div>
         <div className="md:w-1/2">
           {submitStatus === 'submitting' ? (
-            <LoadingSpinner />
+            <LoadingSpinner className="py-8" />
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
               <div>

@@ -20,9 +20,7 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Lint
-        # Non-blocking until the existing lint errors are fixed (review LOW-4 / LOW-10)
         run: npm run lint
-        continue-on-error: true
       - name: Tests (unit + integration with in-memory MongoDB)
         run: npm test
       # `next build` is not run here: pages are prerendered from the database,

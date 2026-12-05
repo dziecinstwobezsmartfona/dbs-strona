@@ -18,7 +18,7 @@ describe('GET /api/schools-registry', () => {
     const { counties } = await (await get(q({ voivodship: 'DOLNOŚLĄSKIE', district: 'Wrocław' }))).json()
     expect(counties).toContain('Wrocław-Krzyki')
     const { schools } = await (await get(q({ voivodship: 'DOLNOŚLĄSKIE', district: 'Wrocław', county: 'Wrocław-Krzyki' }))).json()
-    expect(schools.find((s: any) => s.id === '22477')).toBeTruthy()
+    expect(schools.find((s: { id: string; name: string }) => s.id === '22477')).toBeTruthy()
   })
 
   it('exposes only id, name and an optional detail per school', async () => {
