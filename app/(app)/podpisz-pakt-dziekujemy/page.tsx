@@ -61,7 +61,7 @@ export default function PodpiszPaktDziekujemy() {
               <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Jak działać jako Koordynator DBS w swojej szkole</span>
             </Link>
             <Link className="flex justify-center bg-(--secondary-accent) rounded-3xl w-full mx-8 mt-8 p-4 hover:bg-(--background)" href="https://drive.google.com/file/d/1mK7T_Lo5UkrPA81k3YLOF7NhpV-eBTUm/view?usp=sharing">
-              <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Jak zacząć rozmowę o "Dzieciństwie Bez Smartfona" na grupie klasowej?</span>
+              <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Jak zacząć rozmowę o „Dzieciństwie Bez Smartfona” na grupie klasowej?</span>
             </Link>
             <Link className="flex justify-center bg-(--secondary-accent) rounded-3xl w-full mx-8 mt-8 p-4 hover:bg-(--background)" href="https://drive.google.com/file/d/1wiNZ8dltvs6Fii3gW8dgo6N3XwzQ8-TM/view?usp=sharing">
               <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Jak poruszyć temat odkładania smartfonów z innymi rodzicami, żeby nie brzmieć oceniająco?</span>

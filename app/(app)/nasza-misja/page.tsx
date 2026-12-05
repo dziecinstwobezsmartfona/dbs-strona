@@ -55,8 +55,8 @@ export default function NaszaMisja() {
                         <p className="text-3xl xl:text-5xl/16 font-title pb-8">Niemożliwy wybór</p>
                         <p className="text-sm xl:text-lg font-sans pb-6">Kiedy większość dzieci ma smartfona z najaktualniejszymi aplikacjami, rezygnacja z niego wydaje się odsunięciem dziecka od rówieśników.</p>
                         <p className="text-sm xl:text-lg font-sans pb-2">Rodzice mają wrażenie, że stoją przed <b>niemożliwym wyborem</b>:</p>
-                        <p className="text-sm xl:text-lg font-sans pb-2">☹️ Powiedzieć „<b>tak</b>" smartfonowi i <b>ryzykować zdrowie swojego dziecka</b></p>
-                        <p className="text-sm xl:text-lg font-sans pb-6">☹️ Albo powiedzieć „<b>nie</b>" i <b>zaryzykować odcięcie dziecka od rówieśników</b></p>
+                        <p className="text-sm xl:text-lg font-sans pb-2">☹️ Powiedzieć „<b>tak</b>” smartfonowi i <b>ryzykować zdrowie swojego dziecka</b></p>
+                        <p className="text-sm xl:text-lg font-sans pb-6">☹️ Albo powiedzieć „<b>nie</b>” i <b>zaryzykować odcięcie dziecka od rówieśników</b></p>
                         <p className="text-sm xl:text-lg font-sans">To klasyczny przykład sytuacji, w której żadna decyzja nie wydaje się dobra. Sytuacji, przed którą żadna rodzina nie powinna być pozostawiona samotnie.</p>
                     </div>
                     <div className="order-1 lg:order-2 w-full p-16">
@@ -103,7 +103,7 @@ export default function NaszaMisja() {
                 {/* Content */}
                 <div className="relative z-10 flex flex-col items-center justify-center w-3/4 lg:w-1/2 h-full mx-auto text-center text-white px-4">
                     <p className="text-3xl xl:text-5xl/16 font-title mt-16 mb-8">Naszą misją jest zjednoczenie ludzi, aby wspólnie walczyć o zdrowsze i szczęśliwsze dzieciństwo</p>
-                    <p className="text-sm xl:text-lg font-bold my-4">W programie „Dzieciństwo Bez Smartfona" nie chodzi o zakaz korzystania z technologii ani powrót do przeszłości – chodzi o danie dzieciom więcej tego, co naprawdę ważne: czasu na eksplorację świata, budowanie relacji z rówieśnikami i rodziną oraz zwyczajną dziecięcą beztroskę.</p>
+                    <p className="text-sm xl:text-lg font-bold my-4">W programie „Dzieciństwo Bez Smartfona” nie chodzi o zakaz korzystania z technologii ani powrót do przeszłości – chodzi o danie dzieciom więcej tego, co naprawdę ważne: czasu na eksplorację świata, budowanie relacji z rówieśnikami i rodziną oraz zwyczajną dziecięcą beztroskę.</p>
                     <p className="text-sm xl:text-lg font-bold my-4">Pomagamy rodzinom wspólnie odłożyć smartfony i media społecznościowe – budując społeczność, dzieląc się wsparciem i pokazując, że jest inne wyjście. Krok po kroku. Cegiełka po cegiełce. Smartfon po smartfonie.</p>
                     <p className="text-sm xl:text-lg font-bold my-4">Bo prawdziwa zmiana nie przychodzi z góry. Zaczyna się tu - od nas wszystkich, od naszej wspólnej pracy.</p>
                     <p className="text-3xl xl:text-5xl/16 font-bold mt-4 mb-40"><b>Zjednoczeni dla dzieciństwa</b></p>

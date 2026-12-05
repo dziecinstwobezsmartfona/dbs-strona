@@ -13,7 +13,7 @@ export default function NaszaMisja() {
                 <div className="flex flex-col lg:flex-row items-center justify-center w-full">
                     <div className="text-left order-2 lg:order-1 w-full p-8 lg:p-16">
                         <p className="text-3xl xl:text-5xl/16 font-title pb-8">Odsuwamy w czasie, razem</p>
-                        <p className="text-sm xl:text-lg font-sans pb-4">Smartfony to “klucze do królestwa” mediów społecznościowych i całego internetu.</p>
+                        <p className="text-sm xl:text-lg font-sans pb-4">Smartfony to „klucze do królestwa” mediów społecznościowych i całego internetu.</p>
                         <p className="text-sm xl:text-lg font-sans pb-4">Jak wielką ulgę poczulibyśmy wiedząc, że nareszcie to wszystko nie ma dostępu do naszych dzieci przez 24 godziny na dobę, 7 dni w tygodniu?</p>
                         <p className="text-sm xl:text-lg font-sans pb-4">To możliwe. Naszym celem jest opóźnienie momentu w życiu dziecka, w którym dostaje ono swój pierwszy smartfon.</p>
                         <p className="text-sm xl:text-lg font-sans pb-4">Im później wręczymy go dziecku, tym więcej czasu zyskamy, by nauczyć je, jak radzić sobie z działaniem algorytmów, jak unikać negatywnego wpływu mediów społecznościowych i jak budować odporność psychiczną, zwłaszcza w obszarze narastających lęków.</p>
@@ -55,7 +55,7 @@ export default function NaszaMisja() {
                         <p className="text-3xl md:text-5xl/16 font-title mb-12">Nie jesteśmy przeciwnikami technologii, jesteśmy <i>zwolennikami dobrego dzieciństwa</i></p>
                         <p className="text-lg md:text-xl mb-6 font-sans">Wiemy, że technologia ułatwia wiele obszarów życia człowieka i przyczynia się do rozwoju ludzkości. Ważne jest to, jak z niej korzystamy. Chcemy, aby nasze dzieci dorastały z przekonaniem, że technologia jest narzędziem, a nie czymś, od czego zależy ich samopoczucie.</p>
                         <p className="text-lg md:text-xl mb-6 font-sans">Wierzymy w stopniowe, rozsądne budowanie kompetencji cyfrowych i dawanie dzieciom przestrzeni na to, by mogły po prostu być dziećmi. Bo świat online i tak stanie się kiedyś częścią ich życia.</p>
-                        <p className="text-lg md:text-xl mb-12 font-sans">Dzieciństwo Bez Smartfona to droga "złotego środka", równowagi w zdrowym korzystaniu z technologii, a nie zakazów i nakazów.</p>
+                        <p className="text-lg md:text-xl mb-12 font-sans">Dzieciństwo Bez Smartfona to droga „złotego środka”, równowagi w zdrowym korzystaniu z technologii, a nie zakazów i nakazów.</p>
                         <p className="text-lg md:text-xl font-sans font-bold">Poniżej przedstawiamy model, który sprawdza się u wielu rodzin:</p>
                     </div>
                     <div className="w-full px-8 md:px-16"><div className="w-full border-b border-gray-300"></div></div>

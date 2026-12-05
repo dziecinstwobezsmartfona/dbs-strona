@@ -11,7 +11,7 @@ export default function RegulaminPlatnosci() {
             <section className="flex flex-col bg-white rounded-3xl items-center justify-center w-3/4 mx-auto mb-16">
                 <div className="text-left w-full p-8 lg:p-16">
                     <p className="text-sm xl:text-lg font-sans pb-6">
-                        W celu przekazania dobrowolnej wpłaty na rzecz Stowarzyszenia "Dzieciństwo Bez Smartfona" nasz serwis udostępnia płatności elektroniczne. Dostępne formy płatności to:
+                        W celu przekazania dobrowolnej wpłaty na rzecz Stowarzyszenia „Dzieciństwo Bez Smartfona” nasz serwis udostępnia płatności elektroniczne. Dostępne formy płatności to:
                     </p>
                     <ol type="a" className="text-sm xl:text-lg font-sans pb-6 list-disc list-inside">
                         <li>Karty płatnicze: Visa, Visa Electron, MasterCard, MasterCard Electronic, Maestro</li>
