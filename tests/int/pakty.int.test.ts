@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
 import type { IPact } from '@/lib/models/Pact'
@@ -30,6 +30,7 @@ beforeAll(async () => {
   Pact = (await import('@/lib/models/Pact')).default
   RateLimit = (await import('@/lib/models/RateLimit')).default
   await (await import('@/lib/mongodb')).default()
+  await Pact.init() // build the indexes before the concurrency tests rely on them
 })
 
 afterAll(async () => {
@@ -85,5 +86,44 @@ describe('POST /api/pakty school validation', () => {
     expect((await post({ ...person, email: e, schoolId: '22477' })).status).toBe(200)
     expect((await post({ ...person, email: e, schoolId: '22477' })).status).toBe(200)
     expect(await Pact.countDocuments({})).toBe(1)
+  })
+})
+
+describe('POST /api/pakty concurrent duplicates (MED-3)', () => {
+  it('has a unique index on email + schoolId', async () => {
+    const indexes = await Pact.collection.indexes()
+    const idx = indexes.find((i) => JSON.stringify(i.key) === JSON.stringify({ email: 1, schoolId: 1 }))
+    expect(idx?.unique).toBe(true)
+  })
+
+  it('stores one pact and sends one email for simultaneous identical requests', async () => {
+    const brevo = vi.fn(async () => new Response('{}', { status: 201 }))
+    vi.stubGlobal('fetch', brevo)
+    process.env.BREVO_API_KEY = 'test-key'
+    try {
+      const e = email()
+      // 3 = the per-email rate limit, so every request gets past it and reaches the insert
+      const responses = await Promise.all([1, 2, 3].map(() => post({ ...person, email: e, schoolId: '22477' })))
+      expect(responses.map((r) => r.status)).toEqual([200, 200, 200])
+      expect(await Pact.countDocuments({ email: e })).toBe(1)
+      expect(brevo).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+      delete process.env.BREVO_API_KEY
+    }
+  })
+
+  it('treats a different email case as the same parent', async () => {
+    const e = email()
+    expect((await post({ ...person, email: e, schoolId: '22477' })).status).toBe(200)
+    expect((await post({ ...person, email: e.toUpperCase(), schoolId: '22477' })).status).toBe(200)
+    expect(await Pact.countDocuments({ email: e })).toBe(1)
+  })
+
+  it('still stores pacts for the same email at different schools', async () => {
+    const e = email()
+    expect((await post({ ...person, email: e, schoolId: '22477' })).status).toBe(200)
+    expect((await post({ ...person, email: e, schoolId: '0', voivodship: 'DOLNOŚLĄSKIE', district: 'Wrocław', county: 'Wrocław-Krzyki' })).status).toBe(200)
+    expect(await Pact.countDocuments({ email: e })).toBe(2)
   })
 })
