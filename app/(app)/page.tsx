@@ -6,7 +6,6 @@ import { getPayload } from 'payload';
 import configPromise from '@payload-config';
 import ArticleShowcase from '@/components/ArticleShowcase';
 import type { Article } from '@/payload-types';
-//import WebinarPopup from '@/components/WebinarPopup';
 
 export default async function Home() {
   const payload = await getPayload({ config: configPromise });
@@ -24,7 +23,6 @@ export default async function Home() {
     .map((a) => a.slug);
   return (
     <main className="container">
-      {/* <WebinarPopup /> */}
       {/* Title section */}
       <section className="relative w-screen overflow-hidden">
         {/* Background Video */}
