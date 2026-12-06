@@ -1,11 +1,9 @@
-import { getPayload } from 'payload';
-import configPromise from '@payload-config';
 import FanipayWidget from '@/components/FanipayWidget';
 import { fanimaniWidgetUrl } from '@/lib/fanimani';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 export default async function Wspieram() {
-    const payload = await getPayload({ config: configPromise });
-    const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 });
+    const settings = await getSiteSettings();
     const widgetUrl = fanimaniWidgetUrl(settings.donations?.fanimaniWidgetId);
 
     return (

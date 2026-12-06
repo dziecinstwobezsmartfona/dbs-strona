@@ -27,7 +27,9 @@ describe('fanimaniWidgetUrl', () => {
 })
 
 describe('SiteSettings → donations.fanimaniWidgetId', () => {
-  const group = SiteSettings.fields.find((f) => 'name' in f && f.name === 'donations') as Field & { fields: Field[] }
+  // the group sits inside an (unnamed) tab since MED-9
+  const tabs = (SiteSettings.fields.find((f) => f.type === 'tabs') as { tabs: { fields: Field[] }[] }).tabs
+  const group = tabs.flatMap((t) => t.fields).find((f) => 'name' in f && f.name === 'donations') as Field & { fields: Field[] }
   const field = group.fields.find((f) => 'name' in f && f.name === 'fanimaniWidgetId') as TextField
   const validate = (value: string | null | undefined) =>
     (field.validate as unknown as (v: string | null | undefined) => true | string)(value)

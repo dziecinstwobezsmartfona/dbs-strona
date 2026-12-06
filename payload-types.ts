@@ -516,6 +516,29 @@ export interface SiteSetting {
    * Artykuły wyświetlane w sekcji "Odkrywaj DBS" na stronie głównej (maks. 5, pierwszy jest wyróżniony). Brakujące miejsca zostaną uzupełnione losowymi artykułami.
    */
   showcaseArticles?: (string | Article)[] | null;
+  community?: {
+    /**
+     * Link zaproszenia do społeczności. Używany w stopce i na stronie „Dołącz do społeczności”. Puste pole ukrywa te linki.
+     */
+    whatsappUrl?: string | null;
+    /**
+     * Używany w stopce i pod formularzem paktu. Puste pole ukrywa te linki.
+     */
+    faqUrl?: string | null;
+  };
+  organisation?: {
+    name?: string | null;
+    krs?: string | null;
+    nip?: string | null;
+    regon?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    email?: string | null;
+  };
+  social?: {
+    instagramUrl?: string | null;
+    facebookUrl?: string | null;
+  };
   search: {
     /**
      * Tyle wyników pojawia się od razu; kolejne porcje doładowują się podczas przewijania strony.
@@ -541,6 +564,29 @@ export interface SiteSetting {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   showcaseArticles?: T;
+  community?:
+    | T
+    | {
+        whatsappUrl?: T;
+        faqUrl?: T;
+      };
+  organisation?:
+    | T
+    | {
+        name?: T;
+        krs?: T;
+        nip?: T;
+        regon?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        email?: T;
+      };
+  social?:
+    | T
+    | {
+        instagramUrl?: T;
+        facebookUrl?: T;
+      };
   search?:
     | T
     | {
