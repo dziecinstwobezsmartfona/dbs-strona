@@ -16,7 +16,6 @@ type Props = {
 
 type CardArticle = {
   id: string;
-  visible: boolean;
   title: string;
   slug: string;
   coverImage: {
@@ -37,7 +36,6 @@ function toCardArticle(article: Article): CardArticle {
 
   return {
     id: article.id,
-    visible: article.visible ?? false,
     title: article.title,
     slug: article.slug,
     coverImage: media
@@ -124,7 +122,7 @@ export default async function ArticleShowcase({
       fillerArticles = shuffle(result.docs).slice(0, needed) as Article[];
     }
 
-    articles = [...specifiedArticles, ...fillerArticles].slice(0, 5);
+    articles = [...specifiedArticles, ...fillerArticles];
   }
 
   if (articles.length === 0) return null;

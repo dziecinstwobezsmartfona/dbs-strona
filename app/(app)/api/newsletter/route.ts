@@ -7,8 +7,6 @@ import { newsletterSubscriptionSchema } from '../../../../lib/schemas/newsletter
 import { addSubscriber } from '../../../../lib/subscribers';
 import { errorSummary } from '../../../../lib/log';
 
-export const runtime = 'nodejs';
-
 const SUCCESS_MESSAGE = 'Zapisano na newsletter pomyślnie';
 
 const IP_LIMIT = { max: 5, windowSeconds: 10 * 60 };

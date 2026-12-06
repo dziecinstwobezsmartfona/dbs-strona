@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 type Article = {
   id: string;
-  visible: boolean;
   title: string;
   slug: string
   coverImage: {
@@ -24,11 +23,7 @@ type Props = {
 };
 
 export default function ArticleCard({ article, className = '', titleClassName = 'text-lg' }: Props) {
-  // Skip rendering if article is not visible
-  if (!article || !article.visible) {
-    return null;
-  }
-
+  // callers only pass visible articles (they query visible: true)
   const imageUrl = article.coverImage?.url;
   if (!imageUrl) {
     // fallback image or skip rendering
