@@ -46,7 +46,7 @@
     "@types/node": "^22",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "baseline-browser-mapping": "^2.11.40",
+    "baseline-browser-mapping": "^2.11.42",
     "eslint": "^9",
     "eslint-config-next": "^16.5.0",
     "mongodb-memory-server": "11.4.0",
