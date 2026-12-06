@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import LoadingSpinner from "./LoadingSpinner";
+import { formatNumber } from "@/lib/format";
 
 interface PactCounterProps {
   /** Font family to use (e.g., 'font-menu', 'font-sans', 'font-title') */
@@ -167,10 +168,6 @@ const PactCounter: React.FC<PactCounterProps> = ({
 
 
 
-  // Format number with spaces as thousand separator (Polish format)
-  const formatNumber = (num: number): string => {
-    return num.toLocaleString("pl-PL");
-  };
 
   const containerClasses = `
     ${background}
