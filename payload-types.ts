@@ -526,6 +526,12 @@ export interface SiteSetting {
      */
     maxResults: number;
   };
+  donations?: {
+    /**
+     * Część adresu skryptu widżetu z panelu FaniMani: https://widget2.fanimani.pl/<ID>.js – wpisz samo <ID>. Zmiana działa od razu po zapisaniu. Puste pole ukrywa formularz wpłat na stronie /wspieram.
+     */
+    fanimaniWidgetId?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -540,6 +546,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         pageSize?: T;
         maxResults?: T;
+      };
+  donations?:
+    | T
+    | {
+        fanimaniWidgetId?: T;
       };
   updatedAt?: T;
   createdAt?: T;
