@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 
 export const MAX_CHILDREN = 5;
 export const NO_SCHOOL_ID = '0';

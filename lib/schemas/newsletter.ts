@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 import { emailField, textField } from './pact';
 
 export const newsletterSubscriptionSchema = z.object({
