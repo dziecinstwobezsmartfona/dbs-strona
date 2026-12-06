@@ -3,7 +3,7 @@ import Tag from '@/components/Tag';
 
 export default function NaszaMisja() {
     return (
-        <main className="bg-linear-to-b from-[#C2D3FF] to-white to-15% min-h-screen flex flex-col items-center justify-top pt-45">
+        <main className="bg-linear-to-b from-(--purple) to-white to-15% min-h-screen flex flex-col items-center justify-top pt-45">
             <header className="flex flex-col w-3/4 md:w-1/2 mx-auto items-center justify-center text-center">
                 <Tag className="bg-black/10 text-foreground mb-12">Rozwiązanie</Tag>
                 <p className="text-5xl/16 md:text-8xl/32 font-title mb-12">Razem mamy moc</p>

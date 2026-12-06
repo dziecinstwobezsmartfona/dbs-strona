@@ -86,10 +86,9 @@ export default function WheelPicker({
         {loop.map((label, i) => {
           const d = Math.min(Math.abs(i - centerPos), 2); // distance bucket: 0,1,2
           const pillStyle: CSSProperties = {
-            width: "full",
             height: PILL_HEIGHT - PILL_GAP,
             background: `rgba(255, 255, 255, ${BG_ALPHA[d]})`,
-            color: `rgba(31, 91, 46, ${TEXT_ALPHA[d]})`,
+            color: `color-mix(in srgb, var(--wheel-text) ${TEXT_ALPHA[d] * 100}%, transparent)`,
             transform: `scale(${SCALE[d]})`,
             transition: animate
               ? `transform ${TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), background ${TRANSITION_MS}ms, color ${TRANSITION_MS}ms, box-shadow ${TRANSITION_MS}ms`
