@@ -6,6 +6,7 @@ import { getPayload } from 'payload';
 import configPromise from '@payload-config';
 import ArticleShowcase from '@/components/ArticleShowcase';
 import type { Article } from '@/payload-types';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 export default async function Home() {
   const payload = await getPayload({ config: configPromise });
@@ -15,7 +16,7 @@ export default async function Home() {
       limit: 0,
       select: { school_name: true },
     }),
-    payload.findGlobal({ slug: 'site-settings', depth: 1 }),
+    getSiteSettings(),
   ]);
   const schoolNames = schoolsResult.docs.map((s) => s.school_name);
   const showcaseSlugs = (siteSettings.showcaseArticles ?? [])
@@ -48,48 +49,6 @@ export default async function Home() {
 
       {/* Large tiles section */}
       <section className="relative w-screen bg-(--background) py-24">
-
-        {/* Webinar info (temporary)
-        <div className="relative max-w-lg w-[90%] bg-white text-(--foreground) rounded-3xl shadow-2xl border border-(--secondary-background) p-8 overflow-y-auto mx-auto mb-16">
-
-          <h2 className="text-2xl lg:text-3xl font-title mb-4 text-center">
-            📢 Webinar: Jak działać jako Koordynator DBS w szkole?
-          </h2>
-
-          <div className="space-y-2 text-base leading-relaxed">
-            <p>📅 <strong>Kiedy?</strong> 14.04.2026 (wtorek) o 20:30</p>
-            <p>💻 <strong>Gdzie?</strong> Online</p>
-            <div className="pt-2 text-center">
-              <p className="font-semibold">🔗 Zapisy:</p>
-              <a
-                href="https://forms.gle/EYtSv78NkPJ95Tc16"
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex mt-2 items-center justify-center rounded-2xl bg-(--main-accent) px-4 py-2 font-title text-(--foreground) hover:bg-(--secondary-accent) transition-colors"
-              >
-                https://forms.gle/EYtSv78NkPJ95Tc16
-              </a>
-            </div>
-            <p className="text-sm text-(--foreground) text-center">
-              📩 Link do spotkania prześlemy dzień przed webinarem na podany w formularzu adres e-mail.
-            </p>
-          </div>
-
-          <div className="mt-6">
-            <p className="font-semibold mb-3">Tematy webinaru:</p>
-            <ul className="space-y-2 text-base leading-relaxed">
-              <li>1️⃣ Czym jest Dzieciństwo Bez Smartfona i Pakt Rodziców</li>
-              <li>2️⃣ Rola Koordynatora – kim jest Koordynator i jak może działać w swojej szkole</li>
-              <li>3️⃣ Materiały i pomoce dla Koordynatorów</li>
-              <li>4️⃣ Inne formy zaangażowania</li>
-            </ul>
-          </div>
-
-          <p className="mt-6 text-center text-lg">Zapraszamy! 🙂</p>
-
-        </div>
-        {/* End of Webinar info */}
-
         {/* Nasza misja / "dylemat" */}
         <section className="flex flex-col bg-white rounded-3xl items-center justify-center w-3/4 mx-auto mb-16">
           <div className="flex flex-col w-[90%] lg:w-[80%] mx-auto items-left justify-center mb-8 font-sans">
@@ -135,25 +94,6 @@ export default async function Home() {
             />
             <Link className="flex justify-center items-center bg-(--main-accent) rounded-3xl w-full mx-8 mt-8 p-4 hover:bg-(--background)" href="/dolacz-do-spolecznosci">
               <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Ogólnopolska Społeczność DBS na Whatsapp</span>
-            </Link>
-          </div>
-        </div>
-        {/* Drugi rząd kafelków */}
-        <div className="hidden flex flex-col xl:flex-row items-stretch justify-center w-3/4 mx-auto space-y-16 xl:space-x-16 xl:space-y-0">
-          {/* Zostań Koordynatorem Szkolnym */}
-          <div className="flex flex-col items-center justify-between bg-[url(/images/texture02.jpg)] bg-auto bg-top text-(--secondary-accent) w-full xl:w-1/2 p-8 rounded-3xl">
-            <p className="text-3xl lg:text-5xl/16 font-title pb-8 text-center">Zostań Koordynatorem Szkolnym</p>
-            <p className="text-sm lg:text-xl font-sans text-white">Koordynator Szkolny to osoba, która w społeczności szkolnej robi pierwszy krok, łącząc rodziców wokół jednego celu - przedłużenia dzieciństwa bez dostępu do smartfonów i mediów społecznościowych. Dzięki rozmowie i współpracy z innymi rodzicami koordynator wpływa na kulturę podejścia do smartfonów w szkole - bez zakazów, nakazów i odgórnych regulacji.</p>
-            <Link className="flex justify-center items-center bg-(--secondary-accent) rounded-3xl w-full mx-8 mt-8 p-4 hover:bg-(--background)" href="https://chat.whatsapp.com/KKSz0wyUNaGJQD50908mGz?mode=r_c&source_surface=23">
-              <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Jak zostać Koordynatorem Szkolnym?</span>
-            </Link>
-          </div>
-          {/* Wesprzyj Dzieciństwo Bez Smartfona */}
-          <div className="flex flex-col items-center justify-between bg-[url(/images/texture01.jpg)] bg-auto bg-top text-(--purple) w-full xl:w-1/2 p-8 rounded-3xl">
-            <p className="text-3xl lg:text-5xl/16 font-title pb-8 text-center">Wesprzyj Dzieciństwo Bez Smartfona</p>
-            <p className="text-sm lg:text-xl font-sans text-white">Pomóż nam budować świat, w którym dzieci częściej patrzą na ludzi i otaczającą je rzeczywistość niż na ekran telefonu. Twoje wsparcie pomaga chronić zdrowie, rozwój i relacje dzieci oraz młodzieży.</p>
-            <Link className="flex justify-center items-center bg-(--purple) rounded-3xl w-full mx-8 mt-8 p-4 hover:bg-(--purple-light)" href="https://chat.whatsapp.com/KKSz0wyUNaGJQD50908mGz?mode=r_c&source_surface=23">
-              <span className="text-lg lg:text-2xl font-title text-(--foreground) text-center">Wesprzyj finansowo</span>
             </Link>
           </div>
         </div>

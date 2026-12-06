@@ -1,43 +1,19 @@
-// app/components/ArticleCard.tsx
-// or wherever you prefer to put reusable components
-
 import Image from 'next/image';
 import Link from 'next/link';
-
-type Article = {
-  id: string;
-  visible: boolean;
-  title: string;
-  slug: string
-  coverImage: {
-    id: string;
-    url: string;
-    alt?: string;
-    filename: string;
-    width?: number;
-    height?: number;
-  } | null;   // relationship field populated
-};
+import type { Article } from '@/payload-types';
 
 type Props = {
+  /** A visible article loaded with depth >= 1, so coverImage is populated */
   article: Article;
-  // Optional: you can also pass width/height/className etc. if you want to customize per usage
   className?: string;
   titleClassName?: string;
 };
 
 export default function ArticleCard({ article, className = '', titleClassName = 'text-lg' }: Props) {
-  // Skip rendering if article is not visible
-  if (!article || !article.visible) {
-    return null;
-  }
-
-  const imageUrl = article.coverImage?.url;
-  if (!imageUrl) {
-    // fallback image or skip rendering
-    return null;
-  }
-
+  // callers only pass visible articles (they query visible: true); without a cover image the card is skipped
+  const cover = typeof article.coverImage === 'object' ? article.coverImage : null;
+  const imageUrl = cover?.url;
+  if (!imageUrl) return null;
 
   return (
     <Link href={`/${article.slug}`}>
@@ -45,7 +21,7 @@ export default function ArticleCard({ article, className = '', titleClassName = 
         <div className="h-1/2 relative">
           <Image
             src={imageUrl}
-            alt={article.coverImage?.alt || article.title}
+            alt={cover?.alt || article.title}
             fill={true}
             sizes="50vw"
             className="object-cover"

@@ -4,7 +4,7 @@ import { brevoAdapter } from './BrevoAdapter'
 
 const recipient = 'secret.parent@example.com'
 const send = () =>
-  brevoAdapter({ apiKey: 'test-key', defaultFromAddress: 'from@example.com', defaultFromName: 'From' })({} as any)
+  brevoAdapter({ defaultFromAddress: 'from@example.com', defaultFromName: 'From' })({} as any)
     .sendEmail({ to: recipient, subject: 'Reset', text: 'token' })
 
 const consoleSpies: ReturnType<typeof vi.spyOn>[] = []

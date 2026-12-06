@@ -4,6 +4,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
 
+// revalidateTag needs a running Next server; the stats refresh itself is asserted in pakty.int.test.ts
+const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag, unstable_cache: (fn: unknown) => fn }))
+
 let mongod: MongoMemoryServer
 let paktyPOST: (r: NextRequest) => Promise<Response>
 let newsletterPOST: (r: NextRequest) => Promise<Response>
@@ -79,7 +83,6 @@ beforeEach(async () => {
       output.push(args.map((a) => (typeof a === 'string' ? a : inspect(a, { depth: Infinity }))).join(' '))
     })
   }
-  process.env.BREVO_API_KEY = 'test-key'
   // never call the real Brevo API
   brevo.mockReset().mockImplementation(async () => Response.json({ messageId: 'm1' }, { status: 201 }))
   vi.stubGlobal('fetch', brevo)
@@ -88,7 +91,6 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  delete process.env.BREVO_API_KEY
 })
 
 describe('POST /api/pakty logging', () => {

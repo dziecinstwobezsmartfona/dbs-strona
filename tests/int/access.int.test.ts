@@ -79,6 +79,7 @@ beforeAll(async () => {
   ids.articles = (await payload.create({ collection: 'articles', data: article('seed'), draft: false, overrideAccess: true })).id
   ids.schools = (await payload.create({ collection: 'schools', data: school(), overrideAccess: true })).id
   ids.activities = (await payload.create({ collection: 'activities', data: activity(), overrideAccess: true })).id
+  ids.hiddenActivity = (await payload.create({ collection: 'activities', data: { ...activity(), visible: false }, overrideAccess: true })).id
   ids.media = (await payload.create({ collection: 'media', data: { alt: 'seed' }, file: file(), overrideAccess: true })).id
 })
 
@@ -113,6 +114,10 @@ describe('viewer is read-only', () => {
   it('can read articles and schools', async () => {
     await expect(payload.find({ collection: 'articles', ...as('viewer') })).resolves.toBeTruthy()
     await expect(payload.find({ collection: 'schools', ...as('viewer') })).resolves.toBeTruthy()
+  })
+  it('can read all activities, hidden ones included', async () => {
+    const { docs } = await payload.find({ collection: 'activities', limit: 0, ...as('viewer') })
+    expect(docs.map((d) => d.id)).toEqual(expect.arrayContaining([ids.activities, ids.hiddenActivity]))
   })
 })
 
@@ -152,9 +157,18 @@ describe('anonymous', () => {
     await expect(payload.find({ collection: 'articles', ...anon })).rejects.toMatchObject({ status: 403 })
     await expect(payload.find({ collection: 'schools', ...anon })).rejects.toMatchObject({ status: 403 })
   })
-  it('can read media and activities', async () => {
+  it('can read media', async () => {
     await expect(payload.find({ collection: 'media', ...anon })).resolves.toBeTruthy()
-    await expect(payload.find({ collection: 'activities', ...anon })).resolves.toBeTruthy()
+  })
+  it('cannot read activities, so hidden ones stay private (MED-8)', async () => {
+    await expect(payload.find({ collection: 'activities', ...anon })).rejects.toMatchObject({ status: 403 })
+    await expect(payload.findByID({ collection: 'activities', id: ids.hiddenActivity, ...anon })).rejects.toMatchObject({ status: 403 })
+    await expect(payload.count({ collection: 'activities', ...anon })).rejects.toMatchObject({ status: 403 })
+  })
+  it('the Local API used by the pages still sees visible activities', async () => {
+    const { docs } = await payload.find({ collection: 'activities', where: { visible: { equals: true } } })
+    expect(docs.map((d) => d.id)).toContain(ids.activities)
+    expect(docs.map((d) => d.id)).not.toContain(ids.hiddenActivity)
   })
   for (const slug of slugs) {
     it(`cannot write ${slug}`, async () => {

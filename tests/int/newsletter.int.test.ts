@@ -1,7 +1,11 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
 import type { ISubscriber } from '@/lib/models/Subscriber'
+
+// revalidateTag needs a running Next server; the stats refresh itself is asserted in pakty.int.test.ts
+const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag, unstable_cache: (fn: unknown) => fn }))
 
 let mongod: MongoMemoryServer
 let newsletterPOST: (r: NextRequest) => Promise<Response>
@@ -27,7 +31,6 @@ const count = () => Subscriber.countDocuments({})
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create()
   process.env.MONGODB_URI = mongod.getUri('newsletter-test')
-  delete process.env.BREVO_API_KEY
   mongoose = (await import('mongoose')).default
   newsletterPOST = (await import('@/app/(app)/api/newsletter/route')).POST
   paktyPOST = (await import('@/app/(app)/api/pakty/route')).POST
@@ -47,6 +50,15 @@ afterAll(async () => {
 beforeEach(async () => {
   await Subscriber.deleteMany({})
   await RateLimit.deleteMany({})
+})
+
+beforeEach(() => {
+  // the Brevo key is always configured now, so never let the route reach the real API
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ messageId: 'm1' }, { status: 201 })))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 describe('POST /api/newsletter', () => {

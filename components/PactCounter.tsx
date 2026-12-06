@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import LoadingSpinner from "./LoadingSpinner";
+import { formatNumber } from "@/lib/format";
 
 interface PactCounterProps {
   /** Font family to use (e.g., 'font-menu', 'font-sans', 'font-title') */
@@ -16,20 +17,18 @@ interface PactCounterProps {
   foreground?: string;
   /** Subtext to display under the counter */
   subtext?: string;
-  /** Type of count to display: 'children' for number of children (from pakty-count), 'schools' for number of schools (from szkoly-count) */
+  /** Type of count to display: 'children' (one pact per child) or 'schools' */
   type?: 'children' | 'schools';
+  /** The number, when the page already has it (rendered on the server). Without it the counter fetches /api/statystyki. */
+  value?: number;
   /** Drill-down level parameters */
   voivodship?: string;
   district?: string;
   county?: string;
 }
 
-interface PaktyCountResponse {
-  numberOfParents: number;
+interface StatystykiResponse {
   numberOfChildren: number;
-}
-
-interface SzkolyCountResponse {
   numberOfSchools: number;
 }
 
@@ -44,22 +43,24 @@ const PactCounter: React.FC<PactCounterProps> = ({
   font = "font-menu",
   subtextFont = "font-sans",
   fontSize = "text-6xl",
-  background = "bg-[#0A6880]",
+  background = "bg-(--secondary-background)",
   foreground = "text-white",
   subtext,
   type = "children",
   voivodship,
   district,
   county,
+  value,
 }) => {
+  // a value from the server skips the fetch; the page remounts the counter (key) when the value changes
   const [displayCount, setDisplayCount] = useState<number>(0);
-  const [targetCount, setTargetCount] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [targetCount, setTargetCount] = useState<number | null>(value ?? null);
+  const [isLoading, setIsLoading] = useState(value === undefined);
   const [error, setError] = useState<string | null>(null);
   
   const animationRef = useRef<number | null>(null);
   const lastUpdateTimeRef = useRef<number>(0);
-  const isLoadingRef = useRef<boolean>(true);
+  const isLoadingRef = useRef<boolean>(value === undefined);
 
   // Keep the ref in sync with isLoading state
   useEffect(() => {
@@ -67,6 +68,7 @@ const PactCounter: React.FC<PactCounterProps> = ({
   }, [isLoading]);
 
   useEffect(() => {
+    if (value !== undefined) return;
     let isMounted = true;
     
     const fetchCount = async () => {
@@ -78,27 +80,15 @@ const PactCounter: React.FC<PactCounterProps> = ({
         if (county) params.append('county', county);
         
         const queryString = params.toString();
-        const apiEndpoint = type === "schools" 
-          ? `/api/szkoly-count${queryString ? '?' + queryString : ''}`
-          : `/api/pakty-count${queryString ? '?' + queryString : ''}`;
-        
-        const response = await fetch(apiEndpoint);
+        const response = await fetch(`/api/statystyki${queryString ? '?' + queryString : ''}`);
         if (!response.ok) {
           throw new Error("Failed to fetch count");
         }
         
-        if (type === "schools") {
-          const data: SzkolyCountResponse = await response.json();
-          if (isMounted) {
-            setTargetCount(data.numberOfSchools);
-            setIsLoading(false);
-          }
-        } else {
-          const data: PaktyCountResponse = await response.json();
-          if (isMounted) {
-            setTargetCount(data.numberOfChildren);
-            setIsLoading(false);
-          }
+        const data: StatystykiResponse = await response.json();
+        if (isMounted) {
+          setTargetCount(type === "schools" ? data.numberOfSchools : data.numberOfChildren);
+          setIsLoading(false);
         }
       } catch (err) {
         console.error("Error fetching pact count:", err);
@@ -117,7 +107,7 @@ const PactCounter: React.FC<PactCounterProps> = ({
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [type, voivodship, district, county]);
+  }, [type, voivodship, district, county, value]);
 
   // Animation effect for counting
   useEffect(() => {
@@ -178,10 +168,6 @@ const PactCounter: React.FC<PactCounterProps> = ({
 
 
 
-  // Format number with spaces as thousand separator (Polish format)
-  const formatNumber = (num: number): string => {
-    return num.toLocaleString("pl-PL");
-  };
 
   const containerClasses = `
     ${background}

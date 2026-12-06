@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document, type Model } from 'mongoose';
 
 export interface ISubscriber extends Document {
   fullName: string;
@@ -13,5 +13,6 @@ const SubscriberSchema: Schema = new Schema({
   timestamps: true,
 });
 
-delete mongoose.models.Subscriber;
-export default mongoose.model<ISubscriber>('Subscriber', SubscriberSchema);
+// reuse the model on hot reload; after editing the schema in `next dev`, restart the server
+export default (mongoose.models.Subscriber as Model<ISubscriber> | undefined)
+  ?? mongoose.model<ISubscriber>('Subscriber', SubscriberSchema);
