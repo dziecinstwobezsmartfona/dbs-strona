@@ -43,7 +43,7 @@ const PactCounter: React.FC<PactCounterProps> = ({
   font = "font-menu",
   subtextFont = "font-sans",
   fontSize = "text-6xl",
-  background = "bg-[#0A6880]",
+  background = "bg-(--secondary-background)",
   foreground = "text-white",
   subtext,
   type = "children",

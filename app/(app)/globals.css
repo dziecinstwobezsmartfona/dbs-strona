@@ -9,13 +9,14 @@
   --secondary-accent: #ECFF87;
   --purple: #C2D3FF;
   --purple-light: #E2E3FF;
+  /* text of the home-page WheelPicker (faded with color-mix) */
+  --wheel-text: #1F5B2E;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-montserrat);
-  --font-mono: var(--font-geist-mono);
   --font-title: var(--font-anton);
   --font-menu: var(--font-victor);
 }

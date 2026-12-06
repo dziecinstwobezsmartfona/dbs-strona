@@ -46,7 +46,7 @@ const Header: React.FC = () => {
         {/* Left: Hamburger for mobile + Desktop menus */}
         <div className="justify-self-start flex items-center">
           <button
-            className="lg:hidden p-2 text-gray-500 hover:text-gray-900 transition-colors rounded-lg hover:bg-[var(--foreground)]/20"
+            className="lg:hidden p-2 text-gray-500 hover:text-gray-900 transition-colors rounded-lg hover:bg-(--foreground)/20"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             <svg
@@ -68,7 +68,7 @@ const Header: React.FC = () => {
             {menus.map((menu, index) => (
               <div key={index} className="group relative menu-group">
                 <div
-                  className="cursor-pointer font-menu font-bold text-[0.8rem] xl:text-[1rem] text-gray-700 hover:text-gray-900 hover:bg-[var(--foreground)]/20 px-2 md:px-4 py-4 rounded-3xl transition-colors"
+                  className="cursor-pointer font-menu font-bold text-[0.8rem] xl:text-[1rem] text-gray-700 hover:text-gray-900 hover:bg-(--foreground)/20 px-2 md:px-4 py-4 rounded-3xl transition-colors"
                   onClick={() => setOpenMenuIndex(openMenuIndex === index ? null : index)}
                 >
                   {menu.title}
@@ -95,7 +95,7 @@ const Header: React.FC = () => {
               <Link
                 key={index}
                 href={link.href}
-                className="font-menu font-bold text-[0.8rem] xl:text-[1rem] text-gray-700 hover:text-gray-900 hover:bg-[var(--foreground)]/20 px-2 md:px-4 py-4 rounded-3xl transition-colors"
+                className="font-menu font-bold text-[0.8rem] xl:text-[1rem] text-gray-700 hover:text-gray-900 hover:bg-(--foreground)/20 px-2 md:px-4 py-4 rounded-3xl transition-colors"
               >
                 {link.label}
               </Link>
@@ -105,7 +105,7 @@ const Header: React.FC = () => {
 
         {/* Center: Logo and Organization Name */}
         <div className="flex flex-row justify-center items-center space-x-2 xl:space-x-3">
-          <Link href="/" className="px-3 rounded-3xl hover:bg-[var(--foreground)]/20 transition-colors">
+          <Link href="/" className="px-3 rounded-3xl hover:bg-(--foreground)/20 transition-colors">
             <div className="flex flex-row justify-center items-center">
               <div className="relative w-[60px] h-[60px] xl:w-[70px] xl:h-[70px]">
                 <Image src="/images/logo1.png" alt="" fill={true} />
@@ -135,7 +135,7 @@ const Header: React.FC = () => {
           <Link
             href="/szukaj"
             aria-label="Szukaj"
-            className="p-2 text-gray-500 hover:text-gray-900 transition-colors rounded-lg hover:bg-[var(--foreground)]/20"
+            className="p-2 text-gray-500 hover:text-gray-900 transition-colors rounded-lg hover:bg-(--foreground)/20"
           >
             <svg
               className="w-5 h-5"
@@ -209,9 +209,9 @@ const Header: React.FC = () => {
 // desktop buttons on the right of the header
 const RIGHT_LINK_BASE = 'font-menu font-bold text-[0.8rem] xl:text-[1rem] px-2 md:px-4 py-4 rounded-3xl transition-colors';
 const RIGHT_LINK_CLASSES = {
-  plain: 'text-gray-700 hover:text-gray-900 hover:bg-[var(--foreground)]/20',
-  accent: 'bg-[var(--main-accent)] text-[var(--foreground)] hover:bg-[var(--foreground)] hover:text-white',
-  dark: 'bg-[var(--foreground)] text-[var(--main-accent)] hover:bg-[var(--main-accent)] hover:text-foreground',
+  plain: 'text-gray-700 hover:text-gray-900 hover:bg-(--foreground)/20',
+  accent: 'bg-(--main-accent) text-(--foreground) hover:bg-(--foreground) hover:text-white',
+  dark: 'bg-(--foreground) text-(--main-accent) hover:bg-(--main-accent) hover:text-foreground',
 };
 
 export default Header;
