@@ -2,6 +2,7 @@ import { buildConfig } from "payload";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { BlocksFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
 import { brevoAdapter } from "./lib/BrevoAdapter";
+import { NOREPLY_ADDRESS, SENDER_NAME } from "./lib/brevo";
 import { s3Storage } from '@payloadcms/storage-s3';
 
 import { S3ClientConfig } from '@aws-sdk/client-s3';
@@ -142,8 +143,7 @@ export default buildConfig({
     }),
   ],
   email: brevoAdapter({
-    apiKey: env.BREVO_API_KEY,
-    defaultFromAddress: 'noreply@dziecinstwobezsmartfona.pl',
-    defaultFromName: 'Dzieciństwo Bez Smartfona',
+    defaultFromAddress: NOREPLY_ADDRESS,
+    defaultFromName: SENDER_NAME,
   }),
 });

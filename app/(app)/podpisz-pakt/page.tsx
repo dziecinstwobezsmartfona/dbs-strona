@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import Tag from '@/components/Tag';
 import PactForm from '@/components/PactForm';
+import { getSiteSettings } from '@/lib/siteSettings';
 
-export default function PodpiszPakt() {
+export default async function PodpiszPakt() {
+    const { community } = await getSiteSettings();
     return (
         <main className="bg-(--main-accent) min-h-screen flex flex-col items-center justify-top pt-45">
             <header className="flex flex-col w-3/4 lg:w-1/2 mx-auto items-center justify-center text-center">
@@ -16,7 +18,9 @@ export default function PodpiszPakt() {
             </header>
             <section className="flex flex-col bg-white rounded-3xl items-center justify-center w-3/4 mx-auto mb-40 p-8">
                 <PactForm />
-                <p className="text-sm md:text-lg my-8">Masz jakieś pytanie? Zajrzyj do <Link href="https://drive.google.com/file/d/1PrCJM6r59RLLpfud7lGpMLLuNJyuOl_t/view?usp=sharing"><b><u>odpowiedzi na najczęściej zadawane pytania (FAQ</u>)</b>.</Link></p>
+                {community?.faqUrl && (
+                    <p className="text-sm md:text-lg my-8">Masz jakieś pytanie? Zajrzyj do <Link href={community.faqUrl}><b><u>odpowiedzi na najczęściej zadawane pytania (FAQ</u>)</b>.</Link></p>
+                )}
             </section>
         </main>
     );
