@@ -3,8 +3,8 @@ import PactCounter from '@/components/PactCounter';
 import PactStatsTable from '@/components/PactStatsTable';
 import { getCachedPactStats, statsQuery, type PactStats } from '@/lib/stats';
 import { errorSummary } from '@/lib/log';
+import { toTitleCase } from '@/lib/format';
 
-const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
 
 /** Link to an upper drill-down level; URLSearchParams encodes names containing &, # or spaces. */
 const levelHref = (params: Record<string, string>) => {
@@ -35,9 +35,9 @@ export default async function PaktRodzicowWyniki({
     } else if (!district) {
       return <Link href={levelHref({})}>← Cofnij do: Cała Polska</Link>;
     } else if (!county) {
-      return <Link href={levelHref({ voivodship })}>← Cofnij do: Województwo {capitalize(voivodship)}</Link>;
+      return <Link href={levelHref({ voivodship })}>← Cofnij do: Województwo {toTitleCase(voivodship)}</Link>;
     } else {
-      return <Link href={levelHref({ voivodship, district })}>← Cofnij do: Powiat {capitalize(district)}</Link>;
+      return <Link href={levelHref({ voivodship, district })}>← Cofnij do: Powiat {toTitleCase(district)}</Link>;
     }
   };
 
@@ -45,11 +45,11 @@ export default async function PaktRodzicowWyniki({
     if (!voivodship) {
       return "Cała Polska";
     } else if (!district) {
-      return `Województwo ${capitalize(voivodship)}`;
+      return `Województwo ${toTitleCase(voivodship)}`;
     } else if (!county) {
-      return `Powiat ${capitalize(district)}`;
+      return `Powiat ${toTitleCase(district)}`;
     } else {
-      return `Gmina ${capitalize(county)}`;
+      return `Gmina ${toTitleCase(county)}`;
     }
   };
 

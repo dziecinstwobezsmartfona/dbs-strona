@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import type { BreakdownRow } from "@/lib/stats";
+import { formatNumber, toTitleCase } from "@/lib/format";
 
 interface PactStatsTableProps {
   /** Rows from getPactStats, already sorted */
@@ -18,56 +19,6 @@ interface PactStatsTableProps {
  */
 const PactStatsTable: React.FC<PactStatsTableProps> = ({ stats, voivodship, district, county }) => {
   const router = useRouter();
-
-  // Polish voivodeship names mapping
-  const voivodeshipNames: { [key: string]: string } = {
-    "DOLNOŚLĄSKIE": "Dolnośląskie",
-    "KUJAWSKO-POMORSKIE": "Kujawsko-Pomorskie",
-    "LUBELSKIE": "Lubelskie",
-    "LUBUSKIE": "Lubuskie",
-    "ŁÓDZKIE": "Łódzkie",
-    "MAŁOPOLSKIE": "Małopolskie",
-    "MAZOWIECKIE": "Mazowieckie",
-    "OPOLSKIE": "Opolskie",
-    "PODKARPACKIE": "Podkarpackie",
-    "PODLASKIE": "Podlaskie",
-    "POMORSKIE": "Pomorskie",
-    "ŚLĄSKIE": "Śląskie",
-    "ŚWIĘTOKRZYSKIE": "Świętokrzyskie",
-    "WARMiŃSKO-MAZURSKIE": "Warmińsko-Mazurskie",
-    "WIELKOPOLSKIE": "Wielkopolskie",
-    "ZACHODNIOPOMORSKIE": "Zachodniopomorskie",
-  };
-
-  const formatVoivodeshipName = (name: string): string => {
-    return voivodeshipNames[name] || name;
-  };
-
-  const formatDistrictName = (name: string): string => {
-    if (!name) return 'Brak danych';
-    
-    // Convert to lowercase and capitalize first letter of each word
-    return name
-      .toLowerCase()
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-  };
-
-  const formatCountyName = (name: string): string => {
-    if (!name) return 'Brak danych';
-    
-    // Convert to lowercase and capitalize first letter of each word
-    return name
-      .toLowerCase()
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-  };
-
-  const formatNumber = (num: number): string => {
-    return num.toLocaleString("pl-PL");
-  };
 
   if (stats.length === 0) {
     return (
@@ -103,6 +54,12 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ stats, voivodship, dist
   // the grouped column is unique within one table (it is the group's _id)
   const groupedField = !voivodship ? 'schoolVoivodship' : !district ? 'schoolDistrict' : !county ? 'schoolCounty' : 'schoolName';
   const rowKey = (stat: BreakdownRow) => stat[groupedField] ?? '(brak)';
+  // region names come in capitals or lower case; school names are shown as registered
+  const rowLabel = (stat: BreakdownRow) => {
+    const name = stat[groupedField];
+    if (!name) return 'Brak danych';
+    return groupedField === 'schoolName' ? name : toTitleCase(name);
+  };
 
   const getTableTitle = () => {
     if (!voivodship) {
@@ -130,21 +87,14 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ stats, voivodship, dist
           </tr>
         </thead>
         <tbody>
-          {stats.map((stat, index) => (
+          {stats.map((stat) => (
             <tr
               key={rowKey(stat)}
-              className={`${index % 2 === 0 ? "bg-transparent" : "bg-transparent"
-                } hover:bg-(--foreground) hover:text-(--background) transition-colors cursor-pointer`}
+              className="bg-transparent hover:bg-(--foreground) hover:text-(--background) transition-colors cursor-pointer"
               onClick={() => handleRowClick(stat)}
             >
               <td className="py-3 px-4 text-base lg:text-2xl font-sans font-bold border-b border-(--foreground) text-left">
-                {voivodship 
-                  ? (district 
-                      ? (county 
-                          ? (stat.schoolName || 'Brak danych') 
-                          : formatCountyName(stat.schoolCounty || 'Brak danych')) 
-                      : formatDistrictName(stat.schoolDistrict || 'Brak danych')) 
-                  : formatVoivodeshipName(stat.schoolVoivodship || 'Brak danych')}
+                {rowLabel(stat)}
               </td>
               <td className="py-3 px-4 text-base lg:text-2xl font-menu font-bold border-b border-(--foreground) text-right">
                 {formatNumber(stat.numberOfChildren)}
