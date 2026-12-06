@@ -357,7 +357,8 @@ export default function PactForm() {
       >
         {isSubmitting ? 'Podpisywanie...' : 'Podpisuję Pakt'}
       </button>
-      {submitMessage && <p className={`text-sm md:text-lg mt-2 ${submitMessage.includes('pomyślnie') ? 'text-green-600' : 'text-red-600'}`}>{submitMessage}</p>}
+      {/* only errors reach here: a successful signing redirects to the thank-you page */}
+      {submitMessage && <p className="text-sm md:text-lg mt-2 text-red-600">{submitMessage}</p>}
     </form>
   );
 }

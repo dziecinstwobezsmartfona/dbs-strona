@@ -23,7 +23,6 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // MongoDB playground scripts (VS Code), not React code.
-    "playgrounds/**",
   ]),
 ]);
 
