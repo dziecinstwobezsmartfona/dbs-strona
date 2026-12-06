@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { activityToSearchDoc } from '@/lib/search/toSearchDoc';
 import { removeSearchDoc, upsertSearchDoc } from '@/lib/search/sync';
 import editor from '@/collections/users/access/editor';
-import { anyone } from '@/collections/users/access/anyone';
+import { authenticated } from '@/collections/users/access/authenticated';
 
 export const Activities: CollectionConfig = {
     slug: 'activities',
@@ -12,7 +12,9 @@ export const Activities: CollectionConfig = {
         plural: 'Działania'
     },
     access: {
-        read: anyone,
+        // The site reads activities through the Local API (/dzialam, search), which skips access rules,
+        // and shows only visible ones. The REST API is for logged-in users, so hidden activities stay private.
+        read: authenticated,
         create: editor,
         update: editor,
         delete: editor,
