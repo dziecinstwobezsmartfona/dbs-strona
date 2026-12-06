@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload';
 import { revalidatePath } from 'next/cache';
 import { anyone } from '@/collections/users/access/anyone';
 import editor from '@/collections/users/access/editor';
+import { DEFAULT_FANIMANI_WIDGET_ID, isFanimaniWidgetId } from '@/lib/fanimani';
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -51,6 +52,25 @@ export const SiteSettings: GlobalConfig = {
           required: true,
           admin: {
             description: 'Wyszukiwarka nigdy nie pokaże więcej wyników niż ta liczba.',
+          },
+        },
+      ],
+    },
+    {
+      name: 'donations',
+      label: 'Darowizny',
+      type: 'group',
+      fields: [
+        {
+          name: 'fanimaniWidgetId',
+          label: 'ID widżetu FaniMani',
+          type: 'text',
+          defaultValue: DEFAULT_FANIMANI_WIDGET_ID,
+          validate: (value: string | null | undefined) =>
+            !value?.trim() || isFanimaniWidgetId(value.trim()) || 'ID może zawierać tylko litery i cyfry (bez adresu i bez „.js”).',
+          admin: {
+            description:
+              'Część adresu skryptu widżetu z panelu FaniMani: https://widget2.fanimani.pl/<ID>.js – wpisz samo <ID>. Zmiana działa od razu po zapisaniu. Puste pole ukrywa formularz wpłat na stronie /wspieram.',
           },
         },
       ],
