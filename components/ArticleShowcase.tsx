@@ -5,6 +5,11 @@ import ArticleCard from './ArticleCard';
 import type { Article } from '@/payload-types';
 import { shuffle } from '@/lib/shuffle';
 
+/** Cards in the showcase: one featured plus four. */
+const SHOWCASE_SIZE = 5;
+/** Latest visible articles the random fillers are picked from. */
+const FILLER_POOL = 50;
+
 type Props = {
   slugs?: string[];
   title?: string;
@@ -37,11 +42,11 @@ export default async function ArticleShowcase({
       },
       depth: 1,
       sort: 'order',
-      limit: 5,
+      limit: SHOWCASE_SIZE,
     });
     articles = result.docs;
   } else {
-    const providedSlugs = slugs.slice(0, 5);
+    const providedSlugs = slugs.slice(0, SHOWCASE_SIZE);
 
     let specifiedArticles: Article[] = [];
     if (providedSlugs.length > 0) {
@@ -54,7 +59,7 @@ export default async function ArticleShowcase({
           ],
         },
         depth: 1,
-        limit: 5,
+        limit: SHOWCASE_SIZE,
       });
       specifiedArticles = result.docs.sort(
         (a, b) => providedSlugs.indexOf(a.slug) - providedSlugs.indexOf(b.slug),
@@ -62,7 +67,7 @@ export default async function ArticleShowcase({
     }
 
     const specifiedIds = specifiedArticles.map((a) => a.id);
-    const needed = 5 - specifiedArticles.length;
+    const needed = SHOWCASE_SIZE - specifiedArticles.length;
 
     let fillerArticles: Article[] = [];
     if (needed > 0) {
@@ -76,7 +81,7 @@ export default async function ArticleShowcase({
         where: { and: andClauses },
         depth: 1,
         sort: '-createdAt',
-        limit: 50,
+        limit: FILLER_POOL,
       });
 
       fillerArticles = shuffle(result.docs).slice(0, needed);
