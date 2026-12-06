@@ -9,7 +9,7 @@ export default async function Dzialam() {
         where: { visible: { equals: true } },
         sort: 'order',
         depth: 1,
-        limit: 100,
+        pagination: false, // all visible activities
     });
 
     return (
@@ -27,7 +27,7 @@ export default async function Dzialam() {
                     <p className="text-3xl/10 md:text-5xl/20 xl:text-6xl/24 my-8 text-center font-title">Oto co możesz zrobić:</p>
                     <div className="flex flex-col gap-8 pb-24">
                         {activities.map((activity) => (
-                            <ActivityCard key={activity.id} id={activity.id} />
+                            <ActivityCard key={activity.id} activity={activity} />
                         ))}
                     </div>
                 </div>

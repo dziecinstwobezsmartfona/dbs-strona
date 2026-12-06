@@ -1,34 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getPayload } from 'payload';
-import configPromise from '@payload-config';
-import { Activity, Media } from '@/payload-types';
+import type { Activity } from '@/payload-types';
 
 type Props = {
-  id: string;
+  /** An activity the page has already loaded (depth 1, so the image is populated) */
+  activity: Activity;
   className?: string;
 };
 
-export default async function ActivityCard({ id, className = '' }: Props) {
-  const payload = await getPayload({ config: configPromise });
-
-  let activity: Activity;
-  try {
-    activity = await payload.findByID({
-      collection: 'activities',
-      id,
-      depth: 1,
-    }) as Activity;
-  } catch {
-    return null;
-  }
-
-  if (!activity || activity.visible === false) return null;
-
-  const media =
-    activity.image && typeof activity.image === 'object'
-      ? (activity.image as Media)
-      : null;
+export default function ActivityCard({ activity, className = '' }: Props) {
+  const media = activity.image && typeof activity.image === 'object' ? activity.image : null;
 
   const hasImage = !!media?.url;
   const href = activity.link ?? undefined;
