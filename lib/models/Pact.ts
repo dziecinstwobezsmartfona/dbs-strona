@@ -35,6 +35,8 @@ const PactSchema: Schema = new Schema({
 PactSchema.index({ email: 1, createdAt: -1 });
 // one pact per parent per school; the route relies on this to reject concurrent duplicates
 PactSchema.index({ email: 1, schoolId: 1 }, { unique: true });
+// drill-down filters of the statistics (lib/stats.ts)
+PactSchema.index({ schoolVoivodship: 1, schoolDistrict: 1, schoolCounty: 1 });
 
 // reuse the model on hot reload; after editing the schema in `next dev`, restart the server
 export default (mongoose.models.Pact as Model<IPact> | undefined) ?? mongoose.model<IPact>('Pact', PactSchema);

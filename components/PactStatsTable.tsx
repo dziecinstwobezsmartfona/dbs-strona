@@ -1,71 +1,23 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-
-interface StatystykiResponse {
-  schoolVoivodship: string;
-  schoolDistrict?: string;
-  schoolCounty?: string;
-  schoolName?: string;
-  numberOfChildren: number;
-}
+import React from "react";
+import { useRouter } from "next/navigation";
+import type { BreakdownRow } from "@/lib/stats";
 
 interface PactStatsTableProps {
+  /** Rows from getPactStats, already sorted */
+  stats: BreakdownRow[];
   voivodship?: string | null;
   district?: string | null;
   county?: string | null;
 }
 
 /**
- * Component that fetches and displays pact statistics by voivodeship or district in a table format.
+ * Pact statistics for one drill-down position (voivodships, districts, counties or schools).
+ * Clicking a row opens the next level down.
  */
-const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, county }) => {
-  const [stats, setStats] = useState<StatystykiResponse[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const PactStatsTable: React.FC<PactStatsTableProps> = ({ stats, voivodship, district, county }) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchStats = async () => {
-      try {
-        // Build query parameters
-        const params = new URLSearchParams();
-        if (voivodship) params.append('voivodship', voivodship);
-        if (district) params.append('district', district);
-        if (county) params.append('county', county);
-
-        const queryString = params.toString();
-        const url = `/api/statystyki${queryString ? `?${queryString}` : ''}`;
-
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error("Failed to fetch statistics");
-        }
-
-        const data: StatystykiResponse[] = await response.json();
-        if (isMounted) {
-          setStats(data);
-          setIsLoading(false);
-        }
-      } catch (err) {
-        console.error("Error fetching statistics:", err);
-        if (isMounted) {
-          setError("Nie udało się pobrać statystyk");
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchStats();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [voivodship, district, county]);
 
   // Polish voivodeship names mapping
   const voivodeshipNames: { [key: string]: string } = {
@@ -117,22 +69,6 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, c
     return num.toLocaleString("pl-PL");
   };
 
-  if (isLoading) {
-    return (
-      <div className="py-8 text-center">
-        <p className="text-xl font-menu">Ładowanie statystyk...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="py-8 text-center">
-        <p className="text-xl font-menu text-red-500">{error}</p>
-      </div>
-    );
-  }
-
   if (stats.length === 0) {
     return (
       <div className="py-8 text-center">
@@ -141,12 +77,16 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, c
     );
   }
 
-  const handleRowClick = (stat: StatystykiResponse) => {
-    const newParams = new URLSearchParams(searchParams.toString());
-    
+  const handleRowClick = (stat: BreakdownRow) => {
+    // built from the current position only, so unrelated query parameters don't carry over
+    const newParams = new URLSearchParams();
+    if (voivodship) newParams.set('voivodship', voivodship);
+    if (district) newParams.set('district', district);
+    if (county) newParams.set('county', county);
+
     if (!voivodship) {
       // Clicking on voivodship row - drill down to district level
-      newParams.set('voivodship', stat.schoolVoivodship);
+      newParams.set('voivodship', stat.schoolVoivodship || '');
       router.push(`/pakt-rodzicow-wyniki?${newParams.toString()}`);
     } else if (!district) {
       // Clicking on district row - drill down to county level
@@ -159,6 +99,10 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, c
     }
     // No further drill-down if already at school level
   };
+
+  // the grouped column is unique within one table (it is the group's _id)
+  const groupedField = !voivodship ? 'schoolVoivodship' : !district ? 'schoolDistrict' : !county ? 'schoolCounty' : 'schoolName';
+  const rowKey = (stat: BreakdownRow) => stat[groupedField] ?? '(brak)';
 
   const getTableTitle = () => {
     if (!voivodship) {
@@ -188,7 +132,7 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, c
         <tbody>
           {stats.map((stat, index) => (
             <tr
-              key={stat.schoolVoivodship + (stat.schoolDistrict || '')}
+              key={rowKey(stat)}
               className={`${index % 2 === 0 ? "bg-transparent" : "bg-transparent"
                 } hover:bg-(--foreground) hover:text-(--background) transition-colors cursor-pointer`}
               onClick={() => handleRowClick(stat)}
@@ -200,7 +144,7 @@ const PactStatsTable: React.FC<PactStatsTableProps> = ({ voivodship, district, c
                           ? (stat.schoolName || 'Brak danych') 
                           : formatCountyName(stat.schoolCounty || 'Brak danych')) 
                       : formatDistrictName(stat.schoolDistrict || 'Brak danych')) 
-                  : formatVoivodeshipName(stat.schoolVoivodship)}
+                  : formatVoivodeshipName(stat.schoolVoivodship || 'Brak danych')}
               </td>
               <td className="py-3 px-4 text-base lg:text-2xl font-menu font-bold border-b border-(--foreground) text-right">
                 {formatNumber(stat.numberOfChildren)}

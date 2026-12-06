@@ -3,6 +3,10 @@ import { MongoMemoryServer } from 'mongodb-memory-server'
 import { NextRequest } from 'next/server'
 import type { ISubscriber } from '@/lib/models/Subscriber'
 
+// revalidateTag needs a running Next server; the stats refresh itself is asserted in pakty.int.test.ts
+const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag, unstable_cache: (fn: unknown) => fn }))
+
 let mongod: MongoMemoryServer
 let newsletterPOST: (r: NextRequest) => Promise<Response>
 let paktyPOST: (r: NextRequest) => Promise<Response>
