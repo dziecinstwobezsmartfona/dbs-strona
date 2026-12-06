@@ -5,8 +5,6 @@ import { z } from 'zod';
 import { isRateLimited } from '../../../../lib/rateLimit';
 import { buildSearchPipeline, pageLimit, toSearchResult, type RawSearchRow } from '../../../../lib/search/query';
 
-export const runtime = 'nodejs';
-
 const IP_LIMIT = { max: 60, windowSeconds: 60 };
 const DEFAULT_SETTINGS = { pageSize: 10, maxResults: 100 };
 

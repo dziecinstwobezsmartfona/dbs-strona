@@ -45,7 +45,6 @@ export default async function Kategoria({ params }: { params: Promise<{ kategori
                                 slug: article.slug,
                                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 coverImage: article.coverImage as any,
-                                visible: article.visible || false,
                             }}
                         />
                     ))}

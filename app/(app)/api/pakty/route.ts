@@ -14,9 +14,6 @@ import { getSchoolsRegistry, resolveSchool } from '../../../../lib/schoolsRegist
 import { PACT_STATS_TAG } from '../../../../lib/stats';
 import { isDuplicateKeyError } from '../../../../lib/mongoErrors';
 
-// Required for Netlify deployment - ensures this route runs as a Node.js function
-export const runtime = 'nodejs';
-
 const SUCCESS_MESSAGE = 'Pakt podpisany pomyślnie';
 
 const IP_LIMIT = { max: 5, windowSeconds: 10 * 60 };
