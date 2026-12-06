@@ -1,6 +1,3 @@
-// app/components/ArticleCard.tsx
-// or wherever you prefer to put reusable components
-
 import Image from 'next/image';
 import Link from 'next/link';
 

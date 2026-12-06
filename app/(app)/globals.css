@@ -35,11 +35,6 @@ body {
   animation: spin-custom 1s linear infinite;
 }
 
-/* Fallback inline animation for debugging */
-.spinner-debug {
-  animation: spin-custom 1s linear infinite !important;
-}
-
 /* animated heartbeat for the payment-thankyou page */
 .heartbeat {
   animation: heartbeat 1.5s ease-in-out infinite;
