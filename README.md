@@ -40,6 +40,25 @@ The Payload admin has a **Harcerz** section (`/admin/harcerz`, plus a dashboard 
 
 ---
 
+## Running locally
+
+1. **Node 22** (the version production runs; see `engines` in `package.json`), then `npm ci`.
+2. Copy `.env.example` to `.env.local` and fill it in. The app checks the variables at startup (`lib/env.ts`) and stops with a list of what is missing or malformed. Two notes:
+   - `DATABASE_URL` (Payload content) and `MONGODB_URI` (pacts and subscribers) are deliberately separate. They may point at the same database, but keep both.
+   - `FRONTEND_URL` must be the address you open, e.g. `http://localhost:3000`: the admin accepts saves only from that origin.
+3. `npm run dev` and open `http://localhost:3000` (the admin is at `/admin`).
+
+Useful commands:
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit and integration tests (integration tests start an in-memory MongoDB, no setup needed). `npm run test:unit` / `npm run test:int` run one half. |
+| `npm run lint`, `npx tsc --noEmit` | Lint and typecheck. CI runs both, the tests and `npm audit` on every PR. |
+| `npm run build` | Production build. It needs a real database, because pages are prerendered from it. |
+| `npm run generate:types` | Regenerates `payload-types.ts` after a collection or global changes. |
+
+After pointing the app at a different database, clear Next's data cache with `rm -rf .next/cache/fetch-cache`, or the first statistics requests show the previous database's numbers (the cache is kept on disk across restarts).
+
 ## License
 
 This project is **source-available, not open source**. The code is public so that it can be read, reviewed and improved by volunteers, but all rights are reserved by the copyright holder.
@@ -96,6 +115,25 @@ W panelu administracyjnym Payload jest sekcja **Harcerz** (`/admin/harcerz`, a t
 - **Kontrakt API:** harcerz-api opisuje go pod `/docs`. `lib/harcerz/__fixtures__/openapi.json` to jego kopia, a `lib/harcerz/contract.test.ts` nie przechodzi, gdy schematy zod się od niej rozjadą. W pliku testu opisano, jak odświeżyć kopię.
 
 ---
+
+## Uruchomienie lokalne
+
+1. **Node 22** (wersja używana na produkcji; zob. `engines` w `package.json`), potem `npm ci`.
+2. Skopiuj `.env.example` do `.env.local` i uzupełnij. Aplikacja sprawdza zmienne przy starcie (`lib/env.ts`) i zatrzymuje się z listą brakujących lub błędnych. Dwie uwagi:
+   - `DATABASE_URL` (treści Payload) i `MONGODB_URI` (pakty i subskrybenci) są celowo rozdzielone. Mogą wskazywać na tę samą bazę, ale zostaw obie.
+   - `FRONTEND_URL` musi być adresem, który otwierasz, np. `http://localhost:3000`: panel admina zapisuje zmiany tylko z tego adresu.
+3. `npm run dev` i otwórz `http://localhost:3000` (panel admina: `/admin`).
+
+Przydatne polecenia:
+
+| Polecenie | Co robi |
+|---|---|
+| `npm test` | Testy jednostkowe i integracyjne (integracyjne uruchamiają MongoDB w pamięci, bez konfiguracji). `npm run test:unit` / `npm run test:int` uruchamiają jedną część. |
+| `npm run lint`, `npx tsc --noEmit` | Lint i sprawdzanie typów. CI uruchamia oba, testy i `npm audit` przy każdym PR. |
+| `npm run build` | Build produkcyjny. Wymaga prawdziwej bazy, bo strony są z niej prerenderowane. |
+| `npm run generate:types` | Odświeża `payload-types.ts` po zmianie kolekcji lub globala. |
+
+Po przełączeniu aplikacji na inną bazę wyczyść pamięć podręczną danych Next (`rm -rf .next/cache/fetch-cache`), inaczej pierwsze zapytania o statystyki pokażą liczby z poprzedniej bazy (pamięć podręczna przetrwa restart).
 
 ## Licencja
 
