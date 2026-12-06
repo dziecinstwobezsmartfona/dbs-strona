@@ -19,7 +19,7 @@ export async function isRateLimited(key: string, limit: number, windowSeconds: n
   try {
     for (let attempt = 0; ; attempt++) {
       try {
-        const doc = await RateLimit.findOneAndUpdate(filter, update, { upsert: true, new: true });
+        const doc = await RateLimit.findOneAndUpdate(filter, update, { upsert: true, returnDocument: 'after' });
         return doc.count > limit;
       } catch (error) {
         // two simultaneous upserts of a new window: the loser retries once and increments
