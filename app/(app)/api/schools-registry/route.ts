@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSchoolsRegistry } from '../../../../lib/schoolsRegistry';
 
-export const runtime = 'nodejs';
-
 const MAX_PARAM_LENGTH = 200;
 // the registry only changes with a deploy
 const CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800';

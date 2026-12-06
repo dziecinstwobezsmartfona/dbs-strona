@@ -21,7 +21,7 @@ const matrix = [
   { c: Articles, read: ['viewer', 'editor', 'admin'], write: ['editor', 'admin'] },
   { c: Media, read: ['anon', 'viewer', 'editor', 'admin'], write: ['editor', 'admin'] },
   { c: Schools, read: ['viewer', 'editor', 'admin'], write: ['editor', 'admin'] },
-  { c: Activities, read: ['anon', 'viewer', 'editor', 'admin'], write: ['editor', 'admin'] },
+  { c: Activities, read: ['viewer', 'editor', 'admin'], write: ['editor', 'admin'] },
   { c: Users, read: ['admin'], write: ['admin'] },
 ]
 

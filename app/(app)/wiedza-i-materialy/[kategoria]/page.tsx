@@ -37,17 +37,7 @@ export default async function Kategoria({ params }: { params: Promise<{ kategori
             <section className="flex flex-col bg-white rounded-3xl items-center justify-center w-full max-w-[1424px] mx-auto mb-16">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 p-8">
                     {articlesResult.docs.map((article) => (
-                        <ArticleCard
-                            key={article.id}
-                            article={{
-                                id: article.id,
-                                title: article.title,
-                                slug: article.slug,
-                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                coverImage: article.coverImage as any,
-                                visible: article.visible || false,
-                            }}
-                        />
+                        <ArticleCard key={article.id} article={article} />
                     ))}
                 </div>
             </section>

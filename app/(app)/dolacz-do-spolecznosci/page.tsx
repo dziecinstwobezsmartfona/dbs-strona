@@ -4,9 +4,11 @@ import Tag from '@/components/Tag';
 import { getPayload } from 'payload';
 import configPromise from '@payload-config';
 import { WhatsAppIcon } from '@/components/WhatsAppIcon';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 export default async function DolaczDoSpolecznosci() {
     const payload = await getPayload({ config: configPromise });
+    const { community } = await getSiteSettings();
     const schoolsResult = await payload.find({
         collection: 'schools',
         limit: 0,
@@ -18,7 +20,7 @@ export default async function DolaczDoSpolecznosci() {
     const schoolsWithGroup = schoolsResult.docs.filter(s => s.whatsapp_link);
 
     return (
-        <main className="bg-linear-to-b from-[#C2D3FF] to-white to-15% min-h-screen flex flex-col items-center justify-top pt-45">
+        <main className="bg-linear-to-b from-(--purple) to-white to-15% min-h-screen flex flex-col items-center justify-top pt-45">
             <header className="flex flex-col w-3/4 md:w-1/2 mx-auto items-center justify-center text-center mb-16">
                 <Tag className="bg-black/10 text-foreground mb-12">Społeczność</Tag>
                 <p className="text-5xl/16 md:text-8xl/32 font-title mb-12">Dołącz do społeczności DBS na&nbsp;WhatsApp</p>
@@ -32,14 +34,16 @@ export default async function DolaczDoSpolecznosci() {
                         <p className="text-3xl xl:text-5xl/16 font-title pb-8">Razem jesteśmy silniejsi</p>
                         <p className="text-sm xl:text-lg font-sans pb-4">Nasza Społeczność na WhatsApp to najlepszy sposób na połączenie się z innymi rodzicami myślącymi podobnie. Jest ona miejscem do dzielenia się pomysłami, zadawania pytań i dowiadywania się, jakie kroki podejmują inni, aby utrzymać dzieciństwo wolne od smartfonów.</p>
                         <p className="text-sm xl:text-lg font-sans pb-8">Dołącz do ogólnopolskiej grupy DBS, gdzie setki rodziców każdego dnia wspierają się nawzajem w budowaniu zdrowszego dzieciństwa dla naszych dzieci.</p>
-                        <Link
-                            href="https://chat.whatsapp.com/H94Rw9uG0cjFCEIgAeTyqj"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex justify-center items-center bg-(--main-accent) rounded-3xl px-8 py-4 hover:bg-(--secondary-accent) transition-colors"
-                        >
-                            <span className="text-lg lg:text-2xl font-title text-(--foreground)">Dołącz do Ogólnopolskiej Społeczności DBS</span>
-                        </Link>
+                        {community?.whatsappUrl && (
+                            <Link
+                                href={community.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex justify-center items-center bg-(--main-accent) rounded-3xl px-8 py-4 hover:bg-(--secondary-accent) transition-colors"
+                            >
+                                <span className="text-lg lg:text-2xl font-title text-(--foreground)">Dołącz do Ogólnopolskiej Społeczności DBS</span>
+                            </Link>
+                        )}
                     </div>
                     <div className="order-1 lg:order-2 w-full p-8 lg:p-16">
                         <Image

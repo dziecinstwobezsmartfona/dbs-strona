@@ -1,10 +1,11 @@
 'use client'; // Mark as client-side for interactivity
 
 import { useEffect, useState } from 'react';
+import type { Control, FieldError } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { z } from '../lib/schemas/zod';
 import { MAX_CHILDREN, NO_SCHOOL_ID, NO_SCHOOL_LABEL, emailField, numberOfChildrenField, GDPR_CONSENT_MESSAGE } from '../lib/schemas/pact';
 
 // Define validation schema with Zod
@@ -28,6 +29,49 @@ interface SchoolOption {
   id: string;
   name: string;
   detail?: string;
+}
+
+type CascadeField = 'voivodship' | 'district' | 'county' | 'schoolId';
+
+/** One level of the school cascade: picking a value clears the levels below it first. */
+function CascadeSelect({
+  name, control, onChoose, placeholder, loading, options, error, className = 'flex-1', extraOption,
+}: {
+  name: CascadeField;
+  control: Control<FormData>;
+  /** Clears the lower levels; called before the new value is set, so validation sees the cleared form. */
+  onChoose?: () => void;
+  placeholder: string;
+  loading: boolean;
+  options: { value: string; label: string }[];
+  error?: FieldError;
+  className?: string;
+  /** An option shown before the loaded ones (the "no school yet" choice). */
+  extraOption?: { value: string; label: string };
+}) {
+  return (
+    <div>
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <select
+            {...field}
+            onChange={(e) => {
+              onChoose?.();
+              field.onChange(e.target.value);
+            }}
+            className={`${className} bg-white border border-gray-300 rounded-3xl p-4`}
+          >
+            <option value="">{loading ? 'Ładowanie…' : placeholder}</option>
+            {extraOption && <option value={extraOption.value}>{extraOption.label}</option>}
+            {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        )}
+      />
+      {error && <p className="text-red-500 text-xs md:text-sm">{error.message}</p>}
+    </div>
+  );
 }
 
 interface RegistryResponse {
@@ -68,7 +112,7 @@ export default function PactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
 
-  const { register, handleSubmit, control, formState: { errors }, setValue } = useForm<FormData>({
+  const { register, handleSubmit, control, formState: { errors, isValid }, setValue } = useForm<FormData>({
     resolver: zodResolver(schema),
     mode: 'onChange',
     defaultValues: {
@@ -86,19 +130,10 @@ export default function PactForm() {
     },
   });
 
-  // Watch fields for submit button and cascading
-  const [
-    gdpr_consent,
-    firstName,
-    lastName,
-    email,
-    watchedVoivodship,
-    watchedDistrict,
-    watchedCounty,
-    watchedSchoolId,
-  ] = useWatch({
+  // Watch the cascade: each level loads and appears once its parent is chosen
+  const [watchedVoivodship, watchedDistrict, watchedCounty, watchedSchoolId] = useWatch({
     control,
-    name: ['gdpr_consent', 'firstName', 'lastName', 'email', 'voivodship', 'district', 'county', 'schoolId'],
+    name: ['voivodship', 'district', 'county', 'schoolId'],
   });
 
   // Each level is fetched from the server only when its parent is chosen
@@ -113,23 +148,12 @@ export default function PactForm() {
   const schools = schoolsQ.data?.schools ?? [];
   const loadFailed = voivodshipsQ.error || districtsQ.error || countiesQ.error || schoolsQ.error;
 
-  // Reset lower levels on change
-  useEffect(() => {
-    setValue('district', '');
-    setValue('county', '');
-    setValue('schoolId', '');
-  }, [watchedVoivodship, setValue]);
+  // Choosing a level clears the ones below it
+  const clear = (...fields: CascadeField[]) => () => fields.forEach((f) => setValue(f, ''));
+  const asOptions = (values: string[]) => values.map((v) => ({ value: v, label: v }));
 
-  useEffect(() => {
-    setValue('county', '');
-    setValue('schoolId', '');
-  }, [watchedDistrict, setValue]);
-
-  useEffect(() => {
-    setValue('schoolId', '');
-  }, [watchedCounty, setValue]);
-
-  const isDisabled = !gdpr_consent || !watchedSchoolId || !firstName || !lastName || !email;
+  // grey until the whole form passes the schema (mode: 'onChange' keeps isValid current)
+  const isDisabled = !isValid;
 
   // Handle form submission
   const onSubmit = async (data: FormData) => {
@@ -185,84 +209,50 @@ export default function PactForm() {
         {loadFailed && <p className="text-red-500 text-xs md:text-sm">Nie udało się wczytać listy, odśwież stronę</p>}
 
         <div className="flex flex-col lg:flex-row gap-2">
-          {/* Voivodship */}
-          <div>
-            <Controller
-              name="voivodship"
-              control={control}
-              render={({ field }) => (
-                <select
-                  {...field}
-                  className="flex-1 bg-white border border-gray-300 rounded-3xl p-4"
-                >
-                  <option value="">{voivodshipsQ.loading ? 'Ładowanie…' : 'Wybierz Województwo'}</option>
-                  {voivodships.map((v) => <option key={v} value={v}>{v}</option>)}
-                </select>
-              )}
-            />
-            {errors.voivodship && <p className="text-red-500 text-xs md:text-sm">{errors.voivodship.message}</p>}
-          </div>
-
-          {/* District (show if voivodship selected) */}
+          <CascadeSelect
+            name="voivodship"
+            control={control}
+            onChoose={clear('district', 'county', 'schoolId')}
+            placeholder="Wybierz Województwo"
+            loading={voivodshipsQ.loading}
+            options={asOptions(voivodships)}
+            error={errors.voivodship}
+          />
           {watchedVoivodship && (
-            <div>
-              <Controller
-                name="district"
-                control={control}
-                render={({ field }) => (
-                  <select
-                    {...field}
-                    className="flex-1 bg-white border border-gray-300 rounded-3xl p-4"
-                  >
-                    <option value="">{districtsQ.loading ? 'Ładowanie…' : 'Wybierz Powiat'}</option>
-                    {districts.map((d) => <option key={d} value={d}>{d}</option>)}
-                  </select>
-                )}
-              />
-              {errors.district && <p className="text-red-500 text-xs md:text-sm">{errors.district.message}</p>}
-            </div>
+            <CascadeSelect
+              name="district"
+              control={control}
+              onChoose={clear('county', 'schoolId')}
+              placeholder="Wybierz Powiat"
+              loading={districtsQ.loading}
+              options={asOptions(districts)}
+              error={errors.district}
+            />
           )}
-
-          {/* County (show if district selected) */}
           {watchedDistrict && (
-            <div>
-              <Controller
-                name="county"
-                control={control}
-                render={({ field }) => (
-                  <select
-                    {...field}
-                    className="flex-1 bg-white border border-gray-300 rounded-3xl p-4"
-                  >
-                    <option value="">{countiesQ.loading ? 'Ładowanie…' : 'Wybierz Gminę'}</option>
-                    {counties.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                )}
-              />
-              {errors.county && <p className="text-red-500 text-xs md:text-sm">{errors.county.message}</p>}
-            </div>
+            <CascadeSelect
+              name="county"
+              control={control}
+              onChoose={clear('schoolId')}
+              placeholder="Wybierz Gminę"
+              loading={countiesQ.loading}
+              options={asOptions(counties)}
+              error={errors.county}
+            />
           )}
         </div>
 
-        {/* School (show if county selected) */}
         {watchedCounty && (
-          <div>
-            <Controller
-              name="schoolId"
-              control={control}
-              render={({ field }) => (
-                <select
-                  {...field}
-                  className="block w-full bg-white border border-gray-300 rounded-3xl p-4"
-                >
-                  <option value="">{schoolsQ.loading ? 'Ładowanie…' : 'Wybierz Szkołę'}</option>
-                  <option value={NO_SCHOOL_ID}>{NO_SCHOOL_LABEL}</option>
-                  {schools.map((s) => <option key={s.id} value={s.id}>{s.detail ? `${s.name} — ${s.detail}` : s.name}</option>)}
-                </select>
-              )}
-            />
-            {errors.schoolId && <p className="text-red-500 text-xs md:text-sm">{errors.schoolId.message}</p>}
-          </div>
+          <CascadeSelect
+            name="schoolId"
+            control={control}
+            placeholder="Wybierz Szkołę"
+            loading={schoolsQ.loading}
+            extraOption={{ value: NO_SCHOOL_ID, label: NO_SCHOOL_LABEL }}
+            options={schools.map((s) => ({ value: s.id, label: s.detail ? `${s.name} — ${s.detail}` : s.name }))}
+            error={errors.schoolId}
+            className="block w-full"
+          />
         )}
 
         {/* Number of Children (show if school selected) */}
@@ -357,7 +347,8 @@ export default function PactForm() {
       >
         {isSubmitting ? 'Podpisywanie...' : 'Podpisuję Pakt'}
       </button>
-      {submitMessage && <p className={`text-sm md:text-lg mt-2 ${submitMessage.includes('pomyślnie') ? 'text-green-600' : 'text-red-600'}`}>{submitMessage}</p>}
+      {/* only errors reach here: a successful signing redirects to the thank-you page */}
+      {submitMessage && <p className="text-sm md:text-lg mt-2 text-red-600">{submitMessage}</p>}
     </form>
   );
 }

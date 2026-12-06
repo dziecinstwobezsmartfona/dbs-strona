@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import admin from './access/admin';
 import { checkRole } from './access/checkRole';
+import { getEnv } from '@/lib/env';
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -22,7 +23,7 @@ export const Users: CollectionConfig = {
       expiration: 1000 * 60 * 60, // reset link valid for one hour
       generateEmailSubject: () => `Zresetuj swoje hasło`,
       generateEmailHTML: ({ token, user } = {}) => {
-        const resetURL = `${process.env.FRONTEND_URL}/admin/reset/${token}`;
+        const resetURL = `${getEnv().FRONTEND_URL.replace(/\/+$/, '')}/admin/reset/${token}`;
         return `
           <p>Ten e-mail został wysłany, ponieważ przy użyciu Twojego adresu e-mail: ${user.email} wpłynęła prośba o zresetowanie hasła do panelu administracyjnego strony dziecinstwobezsmartfona.pl.</p>
           <p>Jeśli to Ty prosisz o zresetowanie hasła, kliknij w poniższy link (ważny przez 60 minut) lub skopiuj go do przeglądarki, aby kontynuować proces:</p>

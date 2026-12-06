@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import dbConnect from '../../../../lib/mongodb';
@@ -7,11 +8,11 @@ import { isRateLimited } from '../../../../lib/rateLimit';
 import { pactSubmissionSchema } from '../../../../lib/schemas/pact';
 import { clientIp, readJsonObject, tooManyRequests } from '../../../../lib/http';
 import { addSubscriber } from '../../../../lib/subscribers';
-import { brevoErrorCode, errorSummary } from '../../../../lib/log';
+import { errorSummary } from '../../../../lib/log';
+import { BrevoError, PACT_CONFIRMATION, SENDER_NAME, sendTransactional } from '../../../../lib/brevo';
 import { getSchoolsRegistry, resolveSchool } from '../../../../lib/schoolsRegistry';
-
-// Required for Netlify deployment - ensures this route runs as a Node.js function
-export const runtime = 'nodejs';
+import { PACT_STATS_TAG } from '../../../../lib/stats';
+import { isDuplicateKeyError } from '../../../../lib/mongoErrors';
 
 const SUCCESS_MESSAGE = 'Pakt podpisany pomyślnie';
 
@@ -20,46 +21,21 @@ const EMAIL_LIMIT = { max: 3, windowSeconds: 60 * 60 };
 // one confirmation email per address per 24 h, so the endpoint cannot be used to mail a third party repeatedly
 const EMAIL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-// Send transactional email via Brevo API
+// Pact confirmation (Brevo template). A failure is logged and never stops the signing.
 async function sendBrevoEmail(firstName: string, lastName: string, email: string) {
-  const apiKey = process.env.BREVO_API_KEY;
-
-  if (!apiKey) {
-    console.error('BREVO_API_KEY is not set in environment variables');
-    return false;
-  }
-
   try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': apiKey,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        sender: {
-          name: 'Dzieciństwo Bez Smartfona',
-          email: 'pakt@dziecinstwobezsmartfona.pl',
-        },
-        to: [
-          {
-            email: email,
-            name: `${firstName} ${lastName}`,
-          },
-        ],
-        templateId: 1,
-      }),
+    await sendTransactional({
+      sender: { name: SENDER_NAME, email: PACT_CONFIRMATION.senderAddress },
+      to: [{ email, name: `${firstName} ${lastName}` }],
+      templateId: PACT_CONFIRMATION.templateId,
     });
-
-    if (!response.ok) {
-      console.error('Brevo API error:', response.status, await brevoErrorCode(response));
-      return false;
-    }
-
     return true;
   } catch (error) {
-    console.error('Error sending email via Brevo:', errorSummary(error));
+    if (error instanceof BrevoError) {
+      console.error('Brevo API error:', error.status, error.code);
+    } else {
+      console.error('Error sending email via Brevo:', errorSummary(error));
+    }
     return false;
   }
 }
@@ -105,18 +81,28 @@ export async function POST(request: NextRequest) {
       return tooManyRequests(EMAIL_LIMIT.windowSeconds);
     }
 
-    const existingPact = await Pact.exists({ email: data.email, schoolId: data.schoolId });
-    if (existingPact) {
-      // Silently ignore and proceed as if the record was added
-      return NextResponse.json({ success: true, message: SUCCESS_MESSAGE });
-    }
-
     const recentPactForEmail = await Pact.exists({
       email: data.email,
       createdAt: mongoose.trusted({ $gt: new Date(Date.now() - EMAIL_COOLDOWN_MS) }),
     });
 
-    await new Pact(data).save();
+    try {
+      await Pact.create(data);
+    } catch (error) {
+      // Already signed for this school (unique index): answer as if the record was added
+      if (isDuplicateKeyError(error, ['email', 'schoolId'])) {
+        return NextResponse.json({ success: true, message: SUCCESS_MESSAGE });
+      }
+      throw error;
+    }
+
+    // Counters and statistics include the new pact on the next request (the signer sees it on the thank-you page).
+    // The pact is saved already, so a failure here must not turn the answer into an error.
+    try {
+      revalidateTag(PACT_STATS_TAG, { expire: 0 });
+    } catch (error) {
+      console.warn('Could not refresh pact statistics:', errorSummary(error));
+    }
 
     if (data.newsletter_consent) {
       await addSubscriber({ fullName: `${data.firstName} ${data.lastName}`, email: data.email });

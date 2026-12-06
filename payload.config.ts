@@ -1,7 +1,8 @@
 import { buildConfig } from "payload";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
-import { BlocksFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { brevoAdapter } from "./lib/BrevoAdapter";
+import { NOREPLY_ADDRESS, SENDER_NAME } from "./lib/brevo";
 import { s3Storage } from '@payloadcms/storage-s3';
 
 import { S3ClientConfig } from '@aws-sdk/client-s3';
@@ -17,19 +18,20 @@ import { Schools } from "./collections/Schools";
 import { Activities } from "./collections/Activities";
 import { SearchIndex } from "./collections/SearchIndex";
 import { SiteSettings } from "./globals/SiteSettings";
-import { YouTubeBlock } from "./blocks/YouTube";
 import { syncStaticPages } from "./lib/search/syncStaticPages";
+import { getEnv } from "./lib/env";
 
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+const env = getEnv();
 
 const s3Config: S3ClientConfig = {
-  endpoint: process.env.AWS_ENDPOINT_URL,
-  region: process.env.AWS_DEFAULT_REGION,
+  endpoint: env.AWS_ENDPOINT_URL,
+  region: env.AWS_DEFAULT_REGION,
   credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+    accessKeyId: env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
   },
 };
 
@@ -105,12 +107,8 @@ export default buildConfig({
   },
   collections: [Users, Media, Articles, Schools, Activities, SearchIndex],
   globals: [SiteSettings],
-  editor: lexicalEditor({
-    features: ({ defaultFeatures }) => [
-      ...defaultFeatures,
-      BlocksFeature({ blocks: [YouTubeBlock] }),
-    ],
-  }),
+  // default for rich-text fields; Articles.content configures its own editor with the YouTube block
+  editor: lexicalEditor(),
   onInit: async (payload) => {
     try {
       await syncStaticPages(payload);
@@ -118,12 +116,16 @@ export default buildConfig({
       console.error('Static page search sync failed:', error);
     }
   },
-  secret: process.env.PAYLOAD_SECRET || "",
+  secret: env.PAYLOAD_SECRET,
+  // The login cookie is only honoured on requests from the site's own origin (Origin header, or
+  // Sec-Fetch-Site same-origin/same-site when there is none). The admin is used on this origin only.
+  // serverURL is left unset on purpose: it would make media URLs absolute.
+  csrf: [new URL(env.FRONTEND_URL).origin],
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
   db: mongooseAdapter({
-    url: process.env.DATABASE_URL || "",
+    url: env.DATABASE_URL,
   }),
   sharp,
   plugins: [
@@ -131,13 +133,12 @@ export default buildConfig({
       collections: {
         media: true,
       },
-      bucket: process.env.AWS_S3_BUCKET_NAME || '',
+      bucket: env.AWS_S3_BUCKET_NAME,
       config: s3Config,
     }),
   ],
   email: brevoAdapter({
-    apiKey: process.env.BREVO_API_KEY || '',
-    defaultFromAddress: 'noreply@dziecinstwobezsmartfona.pl',
-    defaultFromName: 'Dzieciństwo Bez Smartfona',
+    defaultFromAddress: NOREPLY_ADDRESS,
+    defaultFromName: SENDER_NAME,
   }),
 });

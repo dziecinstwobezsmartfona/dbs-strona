@@ -1,9 +1,14 @@
 import Link from 'next/link';
-import { getPayload } from 'payload';
+import { getPayload, type Where } from 'payload';
 import configPromise from '@payload-config';
 import ArticleCard from './ArticleCard';
-import { Article, Media } from '@/payload-types';
+import type { Article } from '@/payload-types';
 import { shuffle } from '@/lib/shuffle';
+
+/** Cards in the showcase: one featured plus four. */
+const SHOWCASE_SIZE = 5;
+/** Latest visible articles the random fillers are picked from. */
+const FILLER_POOL = 50;
 
 type Props = {
   slugs?: string[];
@@ -13,45 +18,6 @@ type Props = {
   className?: string;
   category?: string;
 };
-
-type CardArticle = {
-  id: string;
-  visible: boolean;
-  title: string;
-  slug: string;
-  coverImage: {
-    id: string;
-    url: string;
-    alt?: string;
-    filename: string;
-    width?: number;
-    height?: number;
-  } | null;
-};
-
-function toCardArticle(article: Article): CardArticle {
-  const media =
-    article.coverImage && typeof article.coverImage === 'object'
-      ? (article.coverImage as Media)
-      : null;
-
-  return {
-    id: article.id,
-    visible: article.visible ?? false,
-    title: article.title,
-    slug: article.slug,
-    coverImage: media
-      ? {
-          id: media.id,
-          url: media.url ?? '',
-          alt: media.alt,
-          filename: media.filename ?? '',
-          width: media.width ?? undefined,
-          height: media.height ?? undefined,
-        }
-      : null,
-  };
-}
 
 export default async function ArticleShowcase({
   slugs = [],
@@ -76,11 +42,11 @@ export default async function ArticleShowcase({
       },
       depth: 1,
       sort: 'order',
-      limit: 5,
+      limit: SHOWCASE_SIZE,
     });
-    articles = result.docs as Article[];
+    articles = result.docs;
   } else {
-    const providedSlugs = slugs.slice(0, 5);
+    const providedSlugs = slugs.slice(0, SHOWCASE_SIZE);
 
     let specifiedArticles: Article[] = [];
     if (providedSlugs.length > 0) {
@@ -93,44 +59,40 @@ export default async function ArticleShowcase({
           ],
         },
         depth: 1,
-        limit: 5,
+        limit: SHOWCASE_SIZE,
       });
-      specifiedArticles = (result.docs as Article[]).sort(
+      specifiedArticles = result.docs.sort(
         (a, b) => providedSlugs.indexOf(a.slug) - providedSlugs.indexOf(b.slug),
       );
     }
 
     const specifiedIds = specifiedArticles.map((a) => a.id);
-    const needed = 5 - specifiedArticles.length;
+    const needed = SHOWCASE_SIZE - specifiedArticles.length;
 
     let fillerArticles: Article[] = [];
     if (needed > 0) {
-      const andClauses: { [key: string]: unknown }[] = [
-        { visible: { equals: true } },
-      ];
+      const andClauses: Where[] = [{ visible: { equals: true } }];
       if (specifiedIds.length > 0) {
         andClauses.push({ id: { not_in: specifiedIds } });
       }
 
       const result = await payload.find({
         collection: 'articles',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        where: { and: andClauses } as any,
+        where: { and: andClauses },
         depth: 1,
         sort: '-createdAt',
-        limit: 50,
+        limit: FILLER_POOL,
       });
 
-      fillerArticles = shuffle(result.docs).slice(0, needed) as Article[];
+      fillerArticles = shuffle(result.docs).slice(0, needed);
     }
 
-    articles = [...specifiedArticles, ...fillerArticles].slice(0, 5);
+    articles = [...specifiedArticles, ...fillerArticles];
   }
 
   if (articles.length === 0) return null;
 
-  const cards = articles.map(toCardArticle);
-  const [featured, ...rest] = cards;
+  const [featured, ...rest] = articles;
 
   return (
     <div className={`w-full ${className}`}>

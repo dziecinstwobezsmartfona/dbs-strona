@@ -37,7 +37,7 @@ export default async function Article({ slug }: Props) {
         <div className="flex flex-col w-[90%] max-w-[1024px] mx-auto">
           <Tag className="bg-black/10 text-foreground mb-12 mt-45 mx-auto">Wiedza i Materiały</Tag>
           <div className="flex flex-col items-center justify-center text-left mb-30">
-            <p className="text-5xl md:text-6xl xl:text-7xl font-title mb-8">{article?.title}</p>
+            <p className="text-5xl md:text-6xl xl:text-7xl font-title mb-8">{article.title}</p>
           </div>
         </div>
       </section>
