@@ -121,6 +121,10 @@ export default buildConfig({
     }
   },
   secret: env.PAYLOAD_SECRET,
+  // The login cookie is only honoured on requests from the site's own origin (Origin header, or
+  // Sec-Fetch-Site same-origin/same-site when there is none). The admin is used on this origin only.
+  // serverURL is left unset on purpose: it would make media URLs absolute.
+  csrf: [new URL(env.FRONTEND_URL).origin],
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
