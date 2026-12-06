@@ -1,6 +1,6 @@
 import { buildConfig } from "payload";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
-import { BlocksFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { brevoAdapter } from "./lib/BrevoAdapter";
 import { NOREPLY_ADDRESS, SENDER_NAME } from "./lib/brevo";
 import { s3Storage } from '@payloadcms/storage-s3';
@@ -18,7 +18,6 @@ import { Schools } from "./collections/Schools";
 import { Activities } from "./collections/Activities";
 import { SearchIndex } from "./collections/SearchIndex";
 import { SiteSettings } from "./globals/SiteSettings";
-import { YouTubeBlock } from "./blocks/YouTube";
 import { syncStaticPages } from "./lib/search/syncStaticPages";
 import { getEnv } from "./lib/env";
 
@@ -108,12 +107,8 @@ export default buildConfig({
   },
   collections: [Users, Media, Articles, Schools, Activities, SearchIndex],
   globals: [SiteSettings],
-  editor: lexicalEditor({
-    features: ({ defaultFeatures }) => [
-      ...defaultFeatures,
-      BlocksFeature({ blocks: [YouTubeBlock] }),
-    ],
-  }),
+  // default for rich-text fields; Articles.content configures its own editor with the YouTube block
+  editor: lexicalEditor(),
   onInit: async (payload) => {
     try {
       await syncStaticPages(payload);
