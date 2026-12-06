@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import dbConnect from '../../../../lib/mongodb';
@@ -10,6 +11,7 @@ import { addSubscriber } from '../../../../lib/subscribers';
 import { errorSummary } from '../../../../lib/log';
 import { BrevoError, PACT_CONFIRMATION, SENDER_NAME, sendTransactional } from '../../../../lib/brevo';
 import { getSchoolsRegistry, resolveSchool } from '../../../../lib/schoolsRegistry';
+import { PACT_STATS_TAG } from '../../../../lib/stats';
 import { isDuplicateKeyError } from '../../../../lib/mongoErrors';
 
 // Required for Netlify deployment - ensures this route runs as a Node.js function
@@ -95,6 +97,14 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: true, message: SUCCESS_MESSAGE });
       }
       throw error;
+    }
+
+    // Counters and statistics include the new pact on the next request (the signer sees it on the thank-you page).
+    // The pact is saved already, so a failure here must not turn the answer into an error.
+    try {
+      revalidateTag(PACT_STATS_TAG, { expire: 0 });
+    } catch (error) {
+      console.warn('Could not refresh pact statistics:', errorSummary(error));
     }
 
     if (data.newsletter_consent) {
