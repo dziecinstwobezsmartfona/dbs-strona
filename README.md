@@ -12,6 +12,47 @@ A movement uniting families committed to protecting childhood from smartphones a
 
 This website serves as the central hub for the movement, providing information about the initiative, allowing parents to sign the Parents' Pact, and connecting families through community channels.
 
+**Built and maintained by [Maciej Piskorski](https://github.com/strixaestas)**, as a volunteer, in spare time. The site is part of the foundation's technology stack, together with the [harcerz-zwiadowca](https://github.com/dziecinstwobezsmartfona/harcerz-zwiadowca) AI agent and its API. An overview of the whole stack is on [my GitHub profile](https://github.com/strixaestas). Commits come from two accounts, both mine: `dziecinstwobezsmartfona` (the foundation's account) and `strixaestas` (my personal account).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    visitor["Visitors"] --> site
+    editor["Editors (CMS admin)"] --> site
+
+    subgraph railway["Railway"]
+        site["dbs-strona<br/>Next.js 16 + Payload CMS 3"]
+        api["harcerz-api<br/>FastAPI (other repo)"]
+        s3[("S3-compatible storage<br/>media")]
+    end
+
+    site -- "DATABASE_URL: CMS content, search index" --> mongo[("MongoDB Atlas<br/>+ Atlas Search")]
+    site -- "MONGODB_URI: pacts, subscribers, rate limits" --> mongo
+    site -- "website images and videos" --> s3
+    site --> brevo["Brevo API<br/>transactional, newsletter and campaign emails"]
+    site -- "bearer token, private network<br/>zod-validated /v1 contract" --> api
+    api --> supabase[("Supabase Postgres<br/>least-privilege role + RLS")]
+    agent["harcerz-zwiadowca agent<br/>LangGraph (other repo), local machine"] --> supabase
+```
+
+Main design decisions:
+
+- **Untrusted client on public forms.** `POST /api/pakty` validates with zod, looks up the school on the server (`lib/schoolsRegistry.ts`), uses a honeypot, rate limits per IP and per email, applies a 24-hour cooldown to confirmation emails
+- **Concurrency handled in the database.** Unique indexes and atomic upserts; a duplicate-key race counts as success (`lib/subscribers.ts`, `lib/models/Pact.ts`). Rate limits are a fixed-window counter in MongoDB with a TTL index (`lib/rateLimit.ts`), so there is no extra Redis service to run
+- **Two database connections on purpose.** Payload content (`DATABASE_URL`) and personal data (`MONGODB_URI`) are kept apart, so the personal data can move to its own database without touching the CMS
+- **Fail fast on configuration.** `lib/env.ts` and `instrumentation.ts` stop the process at startup with a list of missing or malformed variables, instead of serving 500s that a deploy would treat as healthy
+- **Authorization checked on the server.** A role model (admin / editor / viewer) with an access-matrix test of every role against every collection (`collections/access-matrix.test.ts`), server actions and custom admin views check the role again
+- **A typed contract with the agent's API.** `lib/harcerz/client.ts` returns typed results instead of throwing, validates every response with zod and has timeouts, failing API doesn't break the admin panel, `lib/harcerz/contract.test.ts` fails when the zod schemas drift from the API's spec
+- **Hardening.** Security headers, report-only CSP with a report endpoint, Payload's CSRF origin check, and no personal data in the logs (`lib/log.ts`).
+- **Quality gates.** CI runs `npm audit`, typecheck, lint and 730 unit and integration tests (integration tests use an in-memory MongoDB) on every PR, Dependabot used for updating dependencies
+
+## How this is being built
+
+I set the requirements, architecture, the rules for coding, and I review every change. I have used AI coding agents (mostly Claude Code and Cline) to speed up code generation, that's why some Claude-generated commits carry a `Co-Authored-By` line. I enforce testing and blocking CI.
+
+The site was hardened after a structured internal code review (CRIT / HIGH / MED / LOW findings). Each finding was fixed in its own commit with tests, which is why commit messages read "MED-7 fixed: …". [docs/code-review.md](docs/code-review.md) lists the findings and the commits that fixed them.
+
 ---
 
 ## Tech Stack
@@ -30,7 +71,7 @@ This website serves as the central hub for the movement, providing information a
 
 ## Harcerz panel
 
-The Payload admin has a **Harcerz** section (`/admin/harcerz`, plus a dashboard widget and a nav group) for the posts and accounts collected by the harcerz-socjalny agent. Its data lives in a separate service, **harcerz-api**, not in MongoDB.
+The Payload admin has a **Harcerz** section (`/admin/harcerz`, plus a dashboard widget and a nav group) for the posts and accounts collected by the [harcerz-zwiadowca](https://github.com/dziecinstwobezsmartfona/harcerz-zwiadowca) agent. Its data lives in a separate service, **harcerz-api**, not in MongoDB.
 
 - **Screens:** overview with digests, a digest with its stories and posts, the queue of selected posts ("Do przetworzenia"), accounts and one account, and account proposals.
 - **Who can do what:** viewers can only read. Editors and admins can select or reject posts, accept or dismiss proposals, and add, pause, remove or restore accounts. Every change is checked again on the server (`lib/harcerz/actions.ts`).
@@ -88,6 +129,8 @@ Ruch zrzeszający rodziny, które chcą chronić dzieciństwo przed smartfonami 
 
 Strona jest centralnym miejscem ruchu: przedstawia inicjatywę, pozwala rodzicom podpisać Pakt Rodziców i łączy rodziny poprzez kanały społecznościowe.
 
+**Stronę zbudował i utrzymuje [Maciej Piskorski](https://github.com/strixaestas)**, wolontariacko, w czasie wolnym. Jest częścią stosu technologicznego fundacji, razem z agentem AI [harcerz-zwiadowca](https://github.com/dziecinstwobezsmartfona/harcerz-zwiadowca) i jego API. Architekturę strony i najważniejsze decyzje projektowe opisano w [części angielskiej](#architecture). Commity pochodzą z dwóch kont, obu moich: `dziecinstwobezsmartfona` (konto fundacji) i `strixaestas` (konto prywatne).
+
 ---
 
 ## Użyte technologie
@@ -106,7 +149,7 @@ Strona jest centralnym miejscem ruchu: przedstawia inicjatywę, pozwala rodzicom
 
 ## Panel Harcerz
 
-W panelu administracyjnym Payload jest sekcja **Harcerz** (`/admin/harcerz`, a także widżet na pulpicie i grupa w menu) z postami i kontami zebranymi przez agenta harcerz-socjalny. Jej dane są w osobnej usłudze **harcerz-api**, a nie w MongoDB.
+W panelu administracyjnym Payload jest sekcja **Harcerz** (`/admin/harcerz`, a także widżet na pulpicie i grupa w menu) z postami i kontami zzebranymi przez agenta [harcerz-zwiadowca](https://github.com/dziecinstwobezsmartfona/harcerz-zwiadowca). Jej dane są w osobnej usłudze **harcerz-api**, a nie w MongoDB.
 
 - **Ekrany:** przegląd z digestami, digest z historiami i postami, kolejka wybranych postów („Do przetworzenia”), lista kont i pojedyncze konto oraz propozycje kont.
 - **Kto co może:** przeglądający (viewer) tylko czytają. Redaktorzy i administratorzy wybierają lub odrzucają posty, akceptują lub odrzucają propozycje oraz dodają, wstrzymują, usuwają i przywracają konta. Każda zmiana jest ponownie sprawdzana na serwerze (`lib/harcerz/actions.ts`).

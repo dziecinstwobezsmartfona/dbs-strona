@@ -1,6 +1,6 @@
 // Reads the free-form JSON the agent stores with proposals and discovered accounts, defensively:
 // a missing or differently shaped key gives undefined, never an exception.
-// Shapes (harcerz-socjalny): review.py `discovery_record()` for 'add' proposals and accounts.discovery;
+// Shapes (harcerz-zwiadowca): review.py `discovery_record()` for 'add' proposals and accounts.discovery;
 // stats.account_performance() + window_days/since for 'remove' proposals.
 
 const record = (value: unknown): Record<string, unknown> | undefined =>

@@ -1,4 +1,4 @@
-// The harcerz-api /v1 contract (harcerz-socjalny: src/harcerz_socjalny/api_schemas.py is the source of truth).
+// The harcerz-api /v1 contract (harcerz-zwiadowca: src/harcerz_zwiadowca/api_schemas.py is the source of truth).
 // Each schema mirrors the OpenAPI schema of the same name; types.test.ts checks them against __fixtures__/openapi.json.
 // Object schemas strip unknown keys instead of failing, because /v1 only ever gains fields.
 // Dates stay ISO strings so the data can be passed from server to client components as it is.
