@@ -12,7 +12,7 @@ A movement uniting families committed to protecting childhood from smartphones a
 
 This website serves as the central hub for the movement, providing information about the initiative, allowing parents to sign the Parents' Pact, and connecting families through community channels.
 
-**Built and maintained by [Maciej Piskorski](https://github.com/strixaestas)**, as a volunteer, in spare time. The site is part of the foundation's technology stack, together with the [harcerz-zwiadowca](https://github.com/dziecinstwobezsmartfona/harcerz-zwiadowca) AI agent and its API. An overview of the whole stack is on [my GitHub profile](https://github.com/strixaestas). Commits come from two accounts, both mine: `dziecinstwobezsmartfona` (the foundation's account) and `strixaestas` (my personal account).
+**Built and maintained by [Maciej Piskorski](https://github.com/strixaestas)**, as a volunteer, in spare time. The site is part of the foundation's technology stack, together with the [harcerz-zwiadowca](https://github.com/dziecinstwobezsmartfona/harcerz-zwiadowca) AI agent and its API. An overview of the whole stack is on [my GitHub profile](https://github.com/strixaestas)
 
 ## Architecture
 
