@@ -88,6 +88,13 @@ export default function PolitykaPrywatnosci() {
                         <li>prawo wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych</li>
                     </ul>
 
+                    <h2 className="text-xl xl:text-2xl font-title pb-4">Pliki cookies</h2>
+                    <ul className="text-sm xl:text-lg font-sans pb-6 list-disc list-inside">
+                        <li><b>Niezbędne:</b> plik cc_cookie zapamiętuje wybór z banera przez 182 dni. Formularz wpłat FaniMani na stronie „Wspieram” ładuje się bez pytania o zgodę, bo bez niego nie da się przekazać darowizny. Pobiera on skrypt FaniMani oraz czcionki Google Fonts.</li>
+                        <li><b>Filmy (Youtube):</b> łądują się dopiero po zgodzie, z domeny youtube-nocookie.com.</li>
+                        <li><b>Zmiana lub wycofanie zgody:</b> usuń plik cookie cc_cookie dla tej strony w ustawieniach przeglądarki albo wyczyść dane strony. Przy następnej wizycie baner pokaże się ponownie, a filmy będą zablokowane. Zgoda wygasa po 182 dniach.</li>
+                    </ul>
+                        
                     <h2 className="text-xl xl:text-2xl font-title pb-4">Dane kontaktowe</h2>
                     <p className="text-sm xl:text-lg font-sans pb-6">
                         W sprawach związanych z ochroną danych osobowych prosimy o kontakt drogą emailową na adres: kontakt@dziecinstwobezsmartfona.pl.

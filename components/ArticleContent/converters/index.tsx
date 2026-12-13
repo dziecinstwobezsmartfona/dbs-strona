@@ -2,6 +2,8 @@ import type { DefaultNodeTypes, SerializedUploadNode } from '@payloadcms/richtex
 import { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react';
 import type { Media } from '@/payload-types';
 import Image from 'next/image';
+import { ConsentEmbed } from "@/components/consent/ConsentEmbed";
+import { toVideoEmbed } from "@/components/consent/embed-utils";
 
 type NodeTypes = DefaultNodeTypes;
 
@@ -63,34 +65,20 @@ const UploadConverter: React.FC<{ node: MediaUploadNode }> = ({ node }) => {
   );
 };
 
-function extractYouTubeId(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1);
-    if (parsed.hostname.includes('youtube.com')) {
-      if (parsed.pathname.startsWith('/embed/')) return parsed.pathname.split('/embed/')[1].split('/')[0];
-      return parsed.searchParams.get('v');
-    }
-  } catch {
-    // invalid URL
-  }
-  return null;
-}
 
 type YouTubeBlockFields = { blockType: 'youtube'; blockName: string; id: string; url: string };
 
 const YouTubeConverter: React.FC<{ node: { fields: YouTubeBlockFields } }> = ({ node }) => {
-  const videoId = extractYouTubeId(node.fields.url);
-  if (!videoId) return null;
-  const src = `https://www.youtube.com/embed/${videoId}?controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1`;
+  const embed = toVideoEmbed(node.fields.url);
+  if (!embed) return null;
   return (
-    <div className="aspect-video w-full mx-auto overflow-hidden rounded-3xl my-8">
-      <iframe
-        className="w-full h-full"
-        src={src}
+    <div className="w-full mx-auto my-8">
+      <ConsentEmbed
+        service={embed.service}
+        src={embed.src}
         title="YouTube video"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
+        fallbackUrl={embed.watchUrl}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
       />
     </div>
   );

@@ -3,6 +3,7 @@ import { Montserrat, Anton, Victor_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { ConsentProvider } from "@/components/consent/ConsentProvider";
 
 const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton' });
@@ -24,6 +25,7 @@ export default function RootLayout ({
         <Header />
         {children}
         <Footer />
+        <ConsentProvider />
       </body>
     </html>
   );
