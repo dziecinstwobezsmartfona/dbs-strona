@@ -37,7 +37,7 @@ export const cookieConsentConfig: CookieConsentConfig = {
         consentModal: {
           title: 'Treści zewnętrzne i pliki cookies',
           description:
-            'Strona DBS nie śledzi odwiedzających. Na stronie osadzane mogą być filmy (np. z YouTube) ' +
+            'Strona DBS nie śledzi odwiedzających. Na stronie osadzane mogą być filmy z servisów (np. YouTube)' +
             ', które mogą zapisywać własne pliki cookies. ' +
             'Są one ładowane tylko za Twoją zgodą.',
           acceptAllBtn: 'Zgadzam się',

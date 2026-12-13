@@ -1,7 +1,7 @@
 /* ---------- Wygląd banera (dopasuj do kolorów strony) ---------- */
 #cc-main {
   --cc-font-family: inherit;
-  --cc-btn-primary-color: var(--backgrund);
+  --cc-btn-primary-color: var(--background);
   --cc-btn-primary-bg: var(--foreground);
   --cc-btn-primary-border-color: var(--foreground);
   --cc-btn-primary-hover-bg: var(--secondary-background);
