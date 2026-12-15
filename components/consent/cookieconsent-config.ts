@@ -47,7 +47,7 @@ export const cookieConsentConfig: CookieConsentConfig = {
         },
         preferencesModal: {
           title: 'Ustawienia plików cookies',
-          acceptAllBtn: 'Zgadzam się na wszystko',
+          acceptAllBtn: 'Zgadzam się',
           acceptNecessaryBtn: 'Tylko niezbędne',
           savePreferencesBtn: 'Zapisz mój wybór',
           closeIconLabel: 'Zamknij',
