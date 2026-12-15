@@ -61,7 +61,10 @@
     "happy-dom": "^21.0.4",
     "postcss-selector-parser": "^6.1.5",
     "@payloadcms/db-mongodb": {
-      "mongoose": "8.24.12",
+      "mongoose": {
+        ".": "8.24.14",
+        "mongodb": "6.22.0"
+      },
       "mongoose-lean-virtuals": {
         "mongoose": "$mongoose"
       }
